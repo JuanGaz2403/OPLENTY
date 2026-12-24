@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:OPlenty.Mobile.ViewModels"
+             xmlns:m="clr-namespace:OPlenty.Mobile.Models"
+             x:Class="OPlenty.Mobile.Views.AlertsPage"
+             x:DataType="vm:AlertsViewModel"
+             Title="Alertas">
+
+    <Grid RowDefinitions="*,Auto">
+        <RefreshView Grid.Row="0" IsRefreshing="{Binding IsRefreshing}" Command="{Binding LoadCommand}">
+            <ScrollView>
+                <VerticalStackLayout Padding="18,16,18,24" Spacing="14">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Gestión de Alertas" Style="{StaticResource PageTitle}" />
+                        <Label Text="Prioriza lo importante y da seguimiento a cada señal del campo." Style="{StaticResource MutedLabel}" />
+                    </VerticalStackLayout>
+
+                    <!-- Contadores -->
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                        <Border Grid.Column="0" Style="{StaticResource CardBorder}" Padding="12">
+                            <VerticalStackLayout>
+                                <Label Text="{Binding CriticalCount}" FontFamily="OpenSansSemibold" FontSize="24" TextColor="#B91C1C" />
+                                <Label Text="Crítica" FontSize="12" TextColor="#5B6660" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource CardBorder}" Padding="12">
+                            <VerticalStackLayout>
+                                <Label Text="{Binding HighCount}" FontFamily="OpenSansSemibold" FontSize="24" TextColor="#B45309" />
+                                <Label Text="Alta" FontSize="12" TextColor="#5B6660" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="12">
+                            <VerticalStackLayout>
+                                <Label Text="{Binding ActiveCount}" FontFamily="OpenSansSemibold" FontSize="24" TextColor="#1B6E43" />
+                                <Label Text="Activas" FontSize="12" TextColor="#5B6660" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+
+                    <Border IsVisible="{Binding StatusMessage, Converter={StaticResource StringNotEmpty}}"
+                            BackgroundColor="#FEF3C7" Stroke="#FDE68A" StrokeShape="RoundRectangle 10" Padding="12,8">
+                        <Label Text="{Binding StatusMessage}" FontSize="12.5" TextColor="#B45309" />
+                    </Border>
+
+                    <!-- Listado de alertas -->
+                    <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding Alerts}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="m:AlertCardItem">
+                                <Border Style="{StaticResource CardBorder}">
+                                    <VerticalStackLayout Spacing="8">
+                                        <Grid ColumnDefinitions="Auto,*,Auto">
+                                            <Border Grid.Column="0" BackgroundColor="{Binding SeverityBgHex}" Style="{StaticResource BadgeBorder}">
+                                                <Label Text="{Binding SeverityLabel}" TextColor="{Binding SeverityTextHex}" FontFamily="OpenSansSemibold" FontSize="11.5" />
+                                            </Border>
+                                            <Label Grid.Column="2" Text="{Binding StatusLabel}" FontSize="12" TextColor="#5B6660" VerticalOptions="Center" />
+                                        </Grid>
+
+                                        <Label Text="{Binding Header}" FontSize="12.5" FontFamily="OpenSansSemibold" TextColor="#1F6E43" />
+                                        <Label Text="{Binding Title}" FontFamily="OpenSansSemibold" FontSize="18" />
+
+                                        <Border BackgroundColor="#F6F7F4" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="10,6" HorizontalOptions="Start">
+                                            <Label Text="{Binding EvidenceText}" FontFamily="OpenSansSemibold" FontSize="12.5" />
+                                        </Border>
+
+                                        <Label Text="{Binding Description}" Style="{StaticResource MutedLabel}" FontSize="12.5" />
+
+                                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,4,0,0">
+                                            <Button Grid.Column="0" Text="Revisar"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AlertsViewModel}}, Path=MarkReviewCommand}"
+                                                    CommandParameter="{Binding .}"
+                                                    Style="{StaticResource PrimaryButton}" HeightRequest="40" />
+                                            <Button Grid.Column="1" Text="Atendida"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AlertsViewModel}}, Path=MarkAttendedCommand}"
+                                                    CommandParameter="{Binding .}"
+                                                    Style="{StaticResource SecondaryButton}" HeightRequest="40" />
+                                        </Grid>
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+
+        <Border Grid.Row="1" BackgroundColor="#FFFFFF" Stroke="#E6E8E3" StrokeThickness="1" Padding="16,8">
+            <Label Text="Finca La Esperanza / Santo Domingo de Los Tsáchilas"
+                   FontSize="12" TextColor="#5B6660" HorizontalOptions="Center" />
+        </Border>
+    </Grid>
+</ContentPage>

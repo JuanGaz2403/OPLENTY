@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:OPlenty.Mobile.ViewModels"
+             xmlns:m="clr-namespace:OPlenty.Mobile.Models"
+             x:Class="OPlenty.Mobile.Views.AccountPage"
+             x:DataType="vm:AccountViewModel"
+             Title="Perfil y Sync">
+
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Padding="18,16,18,24" Spacing="14">
+
+                <!-- Perfil -->
+                <Border Style="{StaticResource CardBorder}">
+                    <HorizontalStackLayout Spacing="14">
+                        <Border BackgroundColor="#E6F4EA" StrokeThickness="0" StrokeShape="RoundRectangle 28"
+                                WidthRequest="56" HeightRequest="56" Padding="0">
+                            <Label Text="{Binding Initials}" FontFamily="OpenSansSemibold" FontSize="20" TextColor="#1F6E43"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                            <Label Text="{Binding RoleLabel}" FontSize="12" FontFamily="OpenSansSemibold" TextColor="#1F6E43" />
+                            <Label Text="{Binding FullName}" FontFamily="OpenSansSemibold" FontSize="19" />
+                            <Label Text="{Binding Email}" Style="{StaticResource MutedLabel}" FontSize="12.5" />
+                            <Label Text="{Binding FarmContext}" Style="{StaticResource MutedLabel}" FontSize="12" />
+                        </VerticalStackLayout>
+                    </HorizontalStackLayout>
+                </Border>
+
+                <!-- Sincronización offline SQLite -->
+                <Border Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Grid.Column="0" Text="Respaldo y Sync Offline (SQLite)" Style="{StaticResource SectionTitle}" />
+                            <Border Grid.Column="1" BackgroundColor="#FEF3C7" Style="{StaticResource BadgeBorder}">
+                                <Label Text="{Binding PendingCount, StringFormat='{0} pend.'}" TextColor="#B45309" FontFamily="OpenSansSemibold" FontSize="11.5" />
+                            </Border>
+                        </Grid>
+
+                        <Label Text="Las inspecciones guardadas sin cobertura se almacenan localmente y se envían a OPlenty.Api al sincronizar." Style="{StaticResource MutedLabel}" FontSize="12.5" />
+
+                        <Button Text="Sincronizar pendientes offline" Command="{Binding SyncPendingCommand}"
+                                Style="{StaticResource PrimaryButton}" IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBool}}" />
+
+                        <Label IsVisible="{Binding SyncMessage, Converter={StaticResource StringNotEmpty}}"
+                               Text="{Binding SyncMessage}" FontSize="12.5" TextColor="#1F6E43" />
+
+                        <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Inspections}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="m:PendingInspection">
+                                    <Border BackgroundColor="#F6F7F4" Stroke="#E6E8E3" StrokeShape="RoundRectangle 10" Padding="10">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                                <Label Text="{Binding LandLotName, StringFormat='{0} · Inspección HSV'}" FontFamily="OpenSansSemibold" FontSize="13" />
+                                                <Label Text="{Binding ResultTitle}" FontSize="12" TextColor="#5B6660" />
+                                                <Label Text="{Binding CreatedDisplay}" FontSize="11" TextColor="#7C8781" />
+                                            </VerticalStackLayout>
+                                            <Border Grid.Column="1" BackgroundColor="{Binding BadgeBgHex}" Style="{StaticResource BadgeBorder}" VerticalOptions="Start">
+                                                <Label Text="{Binding SyncStatus}" TextColor="{Binding BadgeTextHex}" FontFamily="OpenSansSemibold" FontSize="11" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Configuración API -->
+                <Border Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Conexión con OPlenty.Api" Style="{StaticResource SectionTitle}" />
+                        <Label Text="Android emulador: http://10.0.2.2:5147 · Windows: http://localhost:5147" Style="{StaticResource MutedLabel}" FontSize="11.5" />
+                        <Border Style="{StaticResource InputBorder}">
+                            <Entry Text="{Binding ApiUrl}" Placeholder="http://localhost:5147" Keyboard="Url" />
+                        </Border>
+                        <Button Text="Guardar URL" Command="{Binding SaveApiUrlCommand}" Style="{StaticResource SecondaryButton}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Button Text="Cerrar sesión" Command="{Binding LogoutCommand}"
+                        BackgroundColor="#FEE2E2" TextColor="#B91C1C" FontFamily="OpenSansSemibold" CornerRadius="10" HeightRequest="46" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Border Grid.Row="1" BackgroundColor="#FFFFFF" Stroke="#E6E8E3" StrokeThickness="1" Padding="16,8">
+            <Label Text="Finca La Esperanza / Santo Domingo de Los Tsáchilas"
+                   FontSize="12" TextColor="#5B6660" HorizontalOptions="Center" />
+        </Border>
+    </Grid>
+</ContentPage>

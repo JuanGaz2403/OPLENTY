@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:OPlenty.Mobile.ViewModels"
+             x:Class="OPlenty.Mobile.Views.DiagnosticPage"
+             x:DataType="vm:DiagnosticViewModel"
+             Title="Diagnóstico IA">
+
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Padding="18,16,18,24" Spacing="14">
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Diagnóstico Fitosanitario IA" Style="{StaticResource PageTitle}" />
+                    <Label Text="Una foto y el contexto de tu campo para orientar el siguiente paso." Style="{StaticResource MutedLabel}" />
+                    <Border BackgroundColor="#E8F1EC" Stroke="#C9DFD2" StrokeThickness="1"
+                            StrokeShape="RoundRectangle 999" Padding="10,4" HorizontalOptions="Start" Margin="0,4,0,0">
+                        <Label Text="{Binding EngineLabel}" FontSize="11.5" FontFamily="OpenSansSemibold" TextColor="#1F6E43" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Formulario -->
+                <Border Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Analiza una planta" Style="{StaticResource SectionTitle}" />
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                <Label Text="Terreno" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource InputBorder}">
+                                    <Picker ItemsSource="{Binding Lots}" SelectedItem="{Binding SelectedLot}" Title="Selecciona lote" />
+                                </Border>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                <Label Text="Cultivo" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource InputBorder}">
+                                    <Entry Text="{Binding CropName}" Placeholder="Ej. Tomate" />
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Border BackgroundColor="#F6F7F4" Stroke="#D5D9D1" StrokeThickness="1"
+                                StrokeShape="RoundRectangle 12" HeightRequest="170" Padding="0">
+                            <Image Source="{Binding PreviewImagePath}" Aspect="AspectFill" />
+                        </Border>
+                        <Label Text="{Binding ImageFileName}" FontSize="12" TextColor="#5B6660" />
+
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                            <Button Grid.Column="0" Text="Cámara" Command="{Binding TakePhotoCommand}"
+                                    Style="{StaticResource SecondaryButton}" HeightRequest="42" Padding="6,0" FontSize="12.5" />
+                            <Button Grid.Column="1" Text="Galería" Command="{Binding PickPhotoCommand}"
+                                    Style="{StaticResource SecondaryButton}" HeightRequest="42" Padding="6,0" FontSize="12.5" />
+                            <Button Grid.Column="2" Text="Muestra HSV" Command="{Binding UseSampleLeafCommand}"
+                                    Style="{StaticResource SecondaryButton}" HeightRequest="42" Padding="6,0" FontSize="12" />
+                        </Grid>
+
+                        <!-- Resumen HSV extraído con SkiaSharp -->
+                        <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="6">
+                            <Border Grid.Column="0" BackgroundColor="#F6F7F4" Stroke="#E6E8E3" StrokeShape="RoundRectangle 8" Padding="6">
+                                <VerticalStackLayout>
+                                    <Label Text="Verde" FontSize="10.5" TextColor="#1B6E43" />
+                                    <Label Text="{Binding HsvGreenText}" FontFamily="OpenSansSemibold" FontSize="13" />
+                                </VerticalStackLayout>
+                            </Border>
+                            <Border Grid.Column="1" BackgroundColor="#F6F7F4" Stroke="#E6E8E3" StrokeShape="RoundRectangle 8" Padding="6">
+                                <VerticalStackLayout>
+                                    <Label Text="Amarillo" FontSize="10.5" TextColor="#B45309" />
+                                    <Label Text="{Binding HsvYellowText}" FontFamily="OpenSansSemibold" FontSize="13" />
+                                </VerticalStackLayout>
+                            </Border>
+                            <Border Grid.Column="2" BackgroundColor="#F6F7F4" Stroke="#E6E8E3" StrokeShape="RoundRectangle 8" Padding="6">
+                                <VerticalStackLayout>
+                                    <Label Text="Marrón" FontSize="10.5" TextColor="#92400E" />
+                                    <Label Text="{Binding HsvBrownText}" FontFamily="OpenSansSemibold" FontSize="13" />
+                                </VerticalStackLayout>
+                            </Border>
+                            <Border Grid.Column="3" BackgroundColor="#F6F7F4" Stroke="#E6E8E3" StrokeShape="RoundRectangle 8" Padding="6">
+                                <VerticalStackLayout>
+                                    <Label Text="Matiz" FontSize="10.5" TextColor="#5B6660" />
+                                    <Label Text="{Binding HsvMeanText}" FontFamily="OpenSansSemibold" FontSize="13" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </Grid>
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Síntomas observados" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource InputBorder}" Padding="10,6">
+                                <Editor Text="{Binding SymptomsText}" AutoSize="TextChanges" HeightRequest="72" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="¿Desde cuándo?" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource InputBorder}">
+                                <Picker ItemsSource="{Binding DurationOptions}" SelectedItem="{Binding DurationText}" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <Button Text="Analizar con IA" Command="{Binding AnalyzeCommand}"
+                                Style="{StaticResource PrimaryButton}" IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBool}}" />
+
+                        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HorizontalOptions="Center" />
+
+                        <Label IsVisible="{Binding StatusMessage, Converter={StaticResource StringNotEmpty}}"
+                               Text="{Binding StatusMessage}" FontSize="12.5" TextColor="#1F6E43" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Resultado orientativo -->
+                <Border IsVisible="{Binding HasResult}" Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Resultado orientativo" Style="{StaticResource SectionTitle}" />
+                        <Border BackgroundColor="#F6F7F4" Stroke="#E6E8E3" StrokeShape="RoundRectangle 10" Padding="12">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="{Binding ResultTitle}" FontFamily="OpenSansSemibold" FontSize="18" />
+                                <Label Text="{Binding ResultDetail}" FontSize="13.5" TextColor="#5B6660" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Label Text="{Binding ResultEvidence}" FontFamily="OpenSansSemibold" FontSize="13" TextColor="#1F6E43" />
+
+                        <Border BackgroundColor="#EFF5F1" Stroke="#CCE0D3" StrokeShape="RoundRectangle 10" Padding="10">
+                            <Label Text="{Binding MetricsText}" FontSize="12" TextColor="#1F6E43" />
+                        </Border>
+
+                        <Label Text="Qué hacer ahora" FontFamily="OpenSansSemibold" FontSize="14" />
+                        <Label Text="{Binding ResultSteps}" FontSize="13" TextColor="#18221D" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Border Grid.Row="1" BackgroundColor="#FFFFFF" Stroke="#E6E8E3" StrokeThickness="1" Padding="16,8">
+            <Label Text="Finca La Esperanza / Santo Domingo de Los Tsáchilas"
+                   FontSize="12" TextColor="#5B6660" HorizontalOptions="Center" />
+        </Border>
+    </Grid>
+</ContentPage>

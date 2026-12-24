@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:OPlenty.Mobile.ViewModels"
+             x:Class="OPlenty.Mobile.Views.MapPage"
+             x:DataType="vm:MapViewModel"
+             Title="Mapa Interactivo">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <VerticalStackLayout Grid.Row="0" Padding="18,14,18,10" Spacing="2">
+            <Label Text="Tu campo, en perspectiva" Style="{StaticResource PageTitle}" />
+            <Label Text="{Binding ModeHint}" Style="{StaticResource MutedLabel}" FontSize="12.5" />
+        </VerticalStackLayout>
+
+        <Grid Grid.Row="1">
+            <WebView x:Name="FieldMapWebView"
+                     Source="{Binding MapSource}"
+                     Navigating="OnMapNavigating" />
+
+            <!-- Tarjeta inferior desplegable al tocar un lote -->
+            <Border IsVisible="{Binding IsSheetVisible}"
+                    VerticalOptions="End" Margin="14" Padding="16"
+                    BackgroundColor="#FFFFFF" Stroke="#E6E8E3" StrokeThickness="1"
+                    StrokeShape="RoundRectangle 16">
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                        <VerticalStackLayout Grid.Column="0">
+                            <Label Text="{Binding SelectedLotName}" FontFamily="OpenSansSemibold" FontSize="18" />
+                            <Label Text="{Binding SelectedLotMeta}" Style="{StaticResource MutedLabel}" FontSize="12" />
+                        </VerticalStackLayout>
+                        <Border Grid.Column="1" BackgroundColor="{Binding SelectedStatusBg}" Style="{StaticResource BadgeBorder}">
+                            <Label Text="{Binding SelectedStatusLabel}" TextColor="{Binding SelectedStatusText}" FontFamily="OpenSansSemibold" FontSize="12" />
+                        </Border>
+                        <Button Grid.Column="2" Text="✕" Command="{Binding CloseSheetCommand}"
+                                BackgroundColor="#F1F3EE" TextColor="#5B6660" WidthRequest="34" HeightRequest="34"
+                                Padding="0" CornerRadius="17" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <VerticalStackLayout Grid.Column="0">
+                            <Label Text="Humedad del suelo" FontSize="11.5" TextColor="#5B6660" />
+                            <Label Text="{Binding SelectedMoisture}" FontFamily="OpenSansSemibold" FontSize="20" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1">
+                            <Label Text="Temperatura" FontSize="11.5" TextColor="#5B6660" />
+                            <Label Text="{Binding SelectedTemp}" FontFamily="OpenSansSemibold" FontSize="20" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <Label Text="{Binding SelectedAction}" Style="{StaticResource MutedLabel}" FontSize="12.5" />
+                    <Button Text="Diagnosticar con IA" Command="{Binding DiagnoseSelectedCommand}" Style="{StaticResource PrimaryButton}" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="2" BackgroundColor="#FFFFFF" Stroke="#E6E8E3" StrokeThickness="1" Padding="16,8">
+            <Label Text="Finca La Esperanza / Santo Domingo de Los Tsáchilas"
+                   FontSize="12" TextColor="#5B6660" HorizontalOptions="Center" />
+        </Border>
+    </Grid>
+</ContentPage>

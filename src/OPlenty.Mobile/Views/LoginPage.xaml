@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:OPlenty.Mobile.ViewModels"
+             x:Class="OPlenty.Mobile.Views.LoginPage"
+             x:DataType="vm:LoginViewModel"
+             BackgroundColor="#122B20"
+             Shell.NavBarIsVisible="False"
+             Shell.FlyoutBehavior="Disabled">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24,48,24,32" Spacing="24"
+                             MaximumWidthRequest="440" HorizontalOptions="Center" VerticalOptions="Center">
+
+            <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                <Label Text="O'Plenty" FontFamily="OpenSansSemibold" FontSize="32" TextColor="White" HorizontalOptions="Center" />
+                <Label Text="SMART CROP &amp; FIELD INTELLIGENCE" FontSize="11" CharacterSpacing="1.2"
+                       TextColor="#A9C2B6" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+            <Border BackgroundColor="#FFFFFF" StrokeThickness="0"
+                    StrokeShape="RoundRectangle 20" Padding="24,28">
+                <VerticalStackLayout Spacing="14">
+                    <Border BackgroundColor="#E6F4EA" StrokeThickness="0" StrokeShape="RoundRectangle 12"
+                            WidthRequest="46" HeightRequest="46" HorizontalOptions="Start" Padding="0">
+                        <Label Text="OP" FontFamily="OpenSansSemibold" FontSize="15" TextColor="#1F6E43"
+                               HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Tu campo te espera" FontFamily="OpenSansSemibold" FontSize="26" TextColor="#18221D" />
+                        <Label Text="Inicia sesión para ver cómo crecen tus cultivos." Style="{StaticResource MutedLabel}" />
+                    </VerticalStackLayout>
+
+                    <Border IsVisible="{Binding ErrorMessage, Converter={StaticResource StringNotEmpty}}"
+                            BackgroundColor="#FEE2E2" Stroke="#FECACA" StrokeThickness="1"
+                            StrokeShape="RoundRectangle 10" Padding="12,10">
+                        <Label Text="{Binding ErrorMessage}" TextColor="#B91C1C" FontSize="13" />
+                    </Border>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Correo electrónico" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputBorder}">
+                            <Entry Text="{Binding Email}" Placeholder="tecnico@tufinca.com" Keyboard="Email" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Contraseña" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputBorder}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Entry Grid.Column="0" Text="{Binding Password}" IsPassword="{Binding HidePassword}" Placeholder="•••••••••••" />
+                                <Button Grid.Column="1" Text="Ver" Command="{Binding TogglePasswordCommand}"
+                                        BackgroundColor="Transparent" TextColor="#5B6660" FontSize="12" Padding="8,0" />
+                            </Grid>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <HorizontalStackLayout Grid.Column="0" Spacing="6" VerticalOptions="Center">
+                            <CheckBox IsChecked="{Binding RememberMe}" Color="#1F6E43" />
+                            <Label Text="Recordarme" VerticalOptions="Center" TextColor="#5B6660" FontSize="13" />
+                        </HorizontalStackLayout>
+                        <Button Grid.Column="1" Text="¿Olvidaste tu contraseña?"
+                                Command="{Binding GoToRecoverCommand}"
+                                BackgroundColor="Transparent" TextColor="#1F6E43"
+                                FontFamily="OpenSansSemibold" FontSize="12.5" Padding="4,0" />
+                    </Grid>
+
+                    <Button Text="Iniciar Sesión" Command="{Binding LoginCommand}"
+                            Style="{StaticResource PrimaryButton}" IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBool}}" />
+
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HorizontalOptions="Center" />
+
+                    <Border BackgroundColor="#F6F7F4" Stroke="#D5D9D1" StrokeThickness="1"
+                            StrokeShape="RoundRectangle 10" Padding="12,10">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <VerticalStackLayout Grid.Column="0" VerticalOptions="Center">
+                                <Label Text="Cuenta demo técnico" FontSize="11.5" TextColor="#5B6660" />
+                                <Label Text="tecnico@tufinca.com" FontFamily="OpenSansSemibold" FontSize="12.5" TextColor="#18221D" />
+                            </VerticalStackLayout>
+                            <Button Grid.Column="1" Text="Rellenar" Command="{Binding FillDemoCommand}"
+                                    Style="{StaticResource SecondaryButton}" HeightRequest="36" Padding="12,0" FontSize="12.5" />
+                        </Grid>
+                    </Border>
+
+                    <Label Text="Tus datos y tu campo, siempre protegidos."
+                           FontSize="11.5" TextColor="#7C8781" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Finca La Esperanza · Santo Domingo de Los Tsáchilas"
+                   FontSize="12" TextColor="#9EB5AA" HorizontalOptions="Center" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

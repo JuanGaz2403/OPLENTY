@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1200" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#607368"/>
+      <stop offset="32%" stop-color="#9CA68B"/>
+      <stop offset="56%" stop-color="#E7C998"/>
+      <stop offset="100%" stop-color="#223B2B"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="62%" cy="38%" r="36%">
+      <stop offset="0%" stop-color="#FFF7DC" stop-opacity="0.95"/>
+      <stop offset="40%" stop-color="#F5D391" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#F5D391" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="field" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4A6B46"/>
+      <stop offset="45%" stop-color="#2C4F35"/>
+      <stop offset="100%" stop-color="#0E2118"/>
+    </linearGradient>
+    <linearGradient id="overlay" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#122B20" stop-opacity="0.42"/>
+      <stop offset="48%" stop-color="#122B20" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0B1C14" stop-opacity="0.88"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="1200" fill="url(#sky)"/>
+  <rect width="960" height="800" fill="url(#sun)"/>
+  <!-- Nubes suaves -->
+  <ellipse cx="220" cy="210" rx="220" ry="34" fill="#F2EAD5" opacity="0.18"/>
+  <ellipse cx="700" cy="180" rx="260" ry="40" fill="#F2EAD5" opacity="0.16"/>
+  <ellipse cx="480" cy="275" rx="340" ry="30" fill="#FFF3D6" opacity="0.2"/>
+  <!-- Montañas lejanas -->
+  <path d="M0 495 Q160 400 320 455 T640 435 T960 470 L960 620 L0 620 Z" fill="#506256" opacity="0.65"/>
+  <path d="M0 530 Q190 450 410 500 T810 475 L960 505 L960 650 L0 650 Z" fill="#364C3E" opacity="0.85"/>
+  <!-- Neblina de amanecer -->
+  <rect x="0" y="485" width="960" height="90" fill="#EBD7B4" opacity="0.16"/>
+  <!-- Campo principal -->
+  <path d="M0 545 L960 545 L960 1200 L0 1200 Z" fill="url(#field)"/>
+  <!-- Surcos en perspectiva -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M510 545 L-180 1200" stroke="#628C54" stroke-width="18" opacity="0.5"/>
+    <path d="M525 545 L40 1200" stroke="#7BA663" stroke-width="20" opacity="0.55"/>
+    <path d="M540 545 L255 1200" stroke="#6B9858" stroke-width="22" opacity="0.58"/>
+    <path d="M555 545 L465 1200" stroke="#7FA966" stroke-width="24" opacity="0.58"/>
+    <path d="M570 545 L675 1200" stroke="#648F52" stroke-width="24" opacity="0.56"/>
+    <path d="M585 545 L885 1200" stroke="#7BA460" stroke-width="22" opacity="0.54"/>
+    <path d="M600 545 L1120 1200" stroke="#5A8249" stroke-width="20" opacity="0.48"/>
+  </g>
+  <!-- Hojas de primer plano -->
+  <g fill="#2F5936" opacity="0.72">
+    <path d="M-20 1050 Q120 960 220 1060 Q110 1030 -20 1120 Z"/>
+    <path d="M180 1080 Q290 990 420 1100 Q290 1065 180 1150 Z"/>
+    <path d="M460 1100 Q600 985 720 1110 Q595 1065 460 1165 Z"/>
+    <path d="M740 1045 Q860 950 980 1070 Q860 1020 740 1130 Z"/>
+  </g>
+  <rect width="960" height="1200" fill="url(#overlay)"/>
+</svg>

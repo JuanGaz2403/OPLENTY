@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:OPlenty.Mobile.ViewModels"
+             xmlns:m="clr-namespace:OPlenty.Mobile.Models"
+             x:Class="OPlenty.Mobile.Views.DashboardPage"
+             x:DataType="vm:DashboardViewModel"
+             Title="Inicio">
+
+    <Grid RowDefinitions="*,Auto">
+        <RefreshView Grid.Row="0" IsRefreshing="{Binding IsRefreshing}" Command="{Binding LoadCommand}">
+            <ScrollView>
+                <VerticalStackLayout Padding="18,16,18,24" Spacing="16">
+
+                    <!-- Encabezado y badge Online/Offline -->
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                            <Label Text="Una mirada a tu campo" Style="{StaticResource PageTitle}" />
+                            <Label Text="Todo lo que necesitas saber para empezar el día." Style="{StaticResource MutedLabel}" />
+                        </VerticalStackLayout>
+                        <Border Grid.Column="1" BackgroundColor="{Binding ConnectionBgHex}"
+                                StrokeThickness="0" StrokeShape="RoundRectangle 999" Padding="10,6" VerticalOptions="Start">
+                            <Label Text="{Binding ConnectionBadgeText}" TextColor="{Binding ConnectionTextHex}"
+                                   FontFamily="OpenSansSemibold" FontSize="11.5" />
+                        </Border>
+                    </Grid>
+
+                    <!-- Aviso offline -->
+                    <Border IsVisible="{Binding StatusNotice, Converter={StaticResource StringNotEmpty}}"
+                            BackgroundColor="#FEF3C7" Stroke="#FDE68A" StrokeThickness="1"
+                            StrokeShape="RoundRectangle 12" Padding="12,10">
+                        <Label Text="{Binding StatusNotice}" TextColor="#B45309" FontSize="12.5" />
+                    </Border>
+
+                    <!-- KPIs -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <Border Grid.Column="0" Style="{StaticResource CardBorder}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Humedad media" Style="{StaticResource MutedLabel}" FontSize="12" />
+                                <Label Text="{Binding AvgMoistureText}" FontFamily="OpenSansSemibold" FontSize="28" TextColor="#18221D" />
+                                <Label Text="Promedio de lotes" FontSize="11.5" TextColor="#1F6E43" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource CardBorder}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Temperatura media" Style="{StaticResource MutedLabel}" FontSize="12" />
+                                <Label Text="{Binding AvgTempText}" FontFamily="OpenSansSemibold" FontSize="28" TextColor="#18221D" />
+                                <Label Text="Sensores de campo" FontSize="11.5" TextColor="#5B6660" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+
+                    <Border Style="{StaticResource CardBorder}" Padding="16,12">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <VerticalStackLayout Grid.Column="0">
+                                <Label Text="Clima de hoy" Style="{StaticResource MutedLabel}" FontSize="12" />
+                                <Label Text="{Binding WeatherCondition}" FontFamily="OpenSansSemibold" FontSize="20" />
+                                <Label Text="{Binding WeatherDetail}" Style="{StaticResource MutedLabel}" FontSize="12" />
+                            </VerticalStackLayout>
+                            <Button Grid.Column="1" Text="Abrir mapa" Command="{Binding GoToMapCommand}"
+                                    Style="{StaticResource SecondaryButton}" HeightRequest="38" Padding="14,0" VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Banner prioritario -->
+                    <Border IsVisible="{Binding ShowPriorityBanner}"
+                            BackgroundColor="#FEF3C7" Stroke="#FDE68A" StrokeThickness="1"
+                            StrokeShape="RoundRectangle 14" Padding="14,12">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="{Binding PriorityTitle}" FontFamily="OpenSansSemibold" FontSize="14" TextColor="#92400E" />
+                            <Label Text="{Binding PriorityMessage}" FontSize="12.5" TextColor="#78350F" />
+                            <Button Text="Consultar al asistente →" Command="{Binding GoToAssistantCommand}"
+                                    Style="{StaticResource SecondaryButton}" HeightRequest="36" HorizontalOptions="Start" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Lista vertical de lotes -->
+                    <Label Text="Tus cultivos, en tiempo real" Style="{StaticResource SectionTitle}" />
+
+                    <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding Lots}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="m:LotCardItem">
+                                <Border Style="{StaticResource CardBorder}" Padding="0">
+                                    <VerticalStackLayout Spacing="0">
+                                        <Grid HeightRequest="140">
+                                            <Image Source="{Binding ImageSourceName}" Aspect="AspectFill" />
+                                            <Border BackgroundColor="#CC122B20" StrokeThickness="0"
+                                                    StrokeShape="RoundRectangle 999" Padding="10,4"
+                                                    HorizontalOptions="Start" VerticalOptions="Start" Margin="10">
+                                                <Label Text="{Binding CameraBadge}" TextColor="White" FontFamily="OpenSansSemibold" FontSize="11" />
+                                            </Border>
+                                        </Grid>
+
+                                        <VerticalStackLayout Padding="14,12,14,14" Spacing="8">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <VerticalStackLayout Grid.Column="0">
+                                                    <Label Text="{Binding Name}" FontFamily="OpenSansSemibold" FontSize="17" />
+                                                    <Label Text="{Binding Subtitle}" Style="{StaticResource MutedLabel}" FontSize="12.5" />
+                                                </VerticalStackLayout>
+                                                <Border Grid.Column="1" BackgroundColor="{Binding StatusBgHex}" Style="{StaticResource BadgeBorder}">
+                                                    <Label Text="{Binding StatusLabel}" TextColor="{Binding StatusTextHex}" FontFamily="OpenSansSemibold" FontSize="12" />
+                                                </Border>
+                                            </Grid>
+
+                                            <HorizontalStackLayout Spacing="18">
+                                                <Label Text="{Binding MoistureText, StringFormat='Humedad: {0}'}" FontFamily="OpenSansSemibold" FontSize="13.5" />
+                                                <Label Text="{Binding TempText, StringFormat='Temp: {0}'}" FontFamily="OpenSansSemibold" FontSize="13.5" />
+                                            </HorizontalStackLayout>
+
+                                            <Label Text="{Binding RecommendedAction}" Style="{StaticResource MutedLabel}" FontSize="12.5" />
+
+                                            <Button Text="Diagnosticar con IA"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:DashboardViewModel}}, Path=OpenLotDiagnosticCommand}"
+                                                    CommandParameter="{Binding .}"
+                                                    Style="{StaticResource SecondaryButton}" HeightRequest="38" />
+                                        </VerticalStackLayout>
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+
+        <!-- Pie de contexto fijo -->
+        <Border Grid.Row="1" BackgroundColor="#FFFFFF" Stroke="#E6E8E3" StrokeThickness="1" Padding="16,8">
+            <Label Text="Finca La Esperanza / Santo Domingo de Los Tsáchilas"
+                   FontSize="12" TextColor="#5B6660" HorizontalOptions="Center" />
+        </Border>
+    </Grid>
+</ContentPage>

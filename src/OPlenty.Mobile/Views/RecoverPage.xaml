@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:OPlenty.Mobile.ViewModels"
+             x:Class="OPlenty.Mobile.Views.RecoverPage"
+             x:DataType="vm:RecoverViewModel"
+             BackgroundColor="#122B20"
+             Shell.NavBarIsVisible="False"
+             Shell.FlyoutBehavior="Disabled">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24,56,24,32" Spacing="24"
+                             MaximumWidthRequest="440" HorizontalOptions="Center" VerticalOptions="Center">
+
+            <Label Text="O'Plenty" FontFamily="OpenSansSemibold" FontSize="30" TextColor="White" HorizontalOptions="Center" />
+
+            <!-- Formulario de recuperación -->
+            <Border BackgroundColor="#FFFFFF" StrokeThickness="0" StrokeShape="RoundRectangle 20" Padding="24,28"
+                    IsVisible="{Binding IsSubmitted, Converter={StaticResource InvertedBool}}">
+                <VerticalStackLayout Spacing="16">
+                    <Label Text="Recupera tu acceso" FontFamily="OpenSansSemibold" FontSize="26" TextColor="#18221D" />
+                    <Label Text="Te enviaremos un enlace para restablecer tu contraseña." Style="{StaticResource MutedLabel}" />
+
+                    <Border IsVisible="{Binding ErrorMessage, Converter={StaticResource StringNotEmpty}}"
+                            BackgroundColor="#FEE2E2" Stroke="#FECACA" StrokeShape="RoundRectangle 10" Padding="12,8">
+                        <Label Text="{Binding ErrorMessage}" TextColor="#B91C1C" FontSize="13" />
+                    </Border>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Correo electrónico" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputBorder}">
+                            <Entry Text="{Binding Email}" Placeholder="nombre@tufinca.com" Keyboard="Email" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <Button Text="Enviar enlace de recuperación" Command="{Binding SendCommand}" Style="{StaticResource PrimaryButton}" />
+                    <Button Text="← Volver a Iniciar sesión" Command="{Binding BackToLoginCommand}"
+                            BackgroundColor="Transparent" TextColor="#1F6E43" FontFamily="OpenSansSemibold" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Pantalla de confirmación "Revisa tu correo" -->
+            <Border BackgroundColor="#FFFFFF" StrokeThickness="0" StrokeShape="RoundRectangle 20" Padding="24,28"
+                    IsVisible="{Binding IsSubmitted}">
+                <VerticalStackLayout Spacing="14">
+                    <Label Text="Enlace de recuperación" FontFamily="OpenSansSemibold" FontSize="13" TextColor="#1F6E43" />
+                    <Label Text="Revisa tu correo" FontFamily="OpenSansSemibold" FontSize="26" TextColor="#18221D" />
+                    <Label Text="{Binding ResultMessage}" FontSize="14.5" TextColor="#18221D" LineHeight="1.35" />
+                    <Label Text="Revisa también la carpeta de correo no deseado." Style="{StaticResource MutedLabel}" />
+                    <Button Text="Entendido" Command="{Binding BackToLoginCommand}" Style="{StaticResource PrimaryButton}" Margin="0,8,0,0" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

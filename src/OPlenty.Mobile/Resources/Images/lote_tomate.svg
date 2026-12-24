@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D7A782"/>
+      <stop offset="58%" stop-color="#F2D8B7"/>
+      <stop offset="100%" stop-color="#F8EAD2"/>
+    </linearGradient>
+    <linearGradient id="drySoil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9A724B"/>
+      <stop offset="55%" stop-color="#7B5636"/>
+      <stop offset="100%" stop-color="#4A321E"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="150" fill="url(#sky3)"/>
+  <circle cx="520" cy="60" r="36" fill="#FFF3CF" opacity="0.92"/>
+  <path d="M0 138 Q180 110 360 130 T640 118 L640 165 L0 165 Z" fill="#8C7B5C"/>
+  <rect y="148" width="640" height="212" fill="url(#drySoil)"/>
+  <!-- Suelo agrietado seco -->
+  <g stroke="#5C3D24" stroke-width="2" fill="none" opacity="0.55">
+    <path d="M40 310 L95 292 L135 322 L195 304"/>
+    <path d="M270 330 L325 308 L385 332 L440 310"/>
+    <path d="M490 322 L545 300 L605 328"/>
+  </g>
+  <!-- Tutores y matas de tomate con estrés hídrico -->
+  <g stroke="#5D442B" stroke-width="7" stroke-linecap="round">
+    <line x1="120" y1="158" x2="108" y2="338"/>
+    <line x1="255" y1="152" x2="250" y2="345"/>
+    <line x1="395" y1="152" x2="402" y2="345"/>
+    <line x1="530" y1="158" x2="542" y2="338"/>
+  </g>
+  <g>
+    <path d="M85 268 Q112 205 148 250 Q138 286 108 294 Z" fill="#78803B"/>
+    <path d="M220 264 Q256 188 292 248 Q276 296 244 298 Z" fill="#6F7A38"/>
+    <path d="M360 266 Q396 190 434 252 Q418 298 386 300 Z" fill="#82823A"/>
+    <path d="M496 270 Q530 206 566 254 Q552 292 522 296 Z" fill="#767638"/>
+    <!-- Hojas amarillentas -->
+    <ellipse cx="132" cy="272" rx="18" ry="8" fill="#C9A844" transform="rotate(28 132 272)"/>
+    <ellipse cx="272" cy="278" rx="20" ry="9" fill="#C79F3D" transform="rotate(34 272 278)"/>
+    <ellipse cx="412" cy="276" rx="20" ry="9" fill="#B88735" transform="rotate(32 412 276)"/>
+    <ellipse cx="515" cy="280" rx="18" ry="8" fill="#C7A341" transform="rotate(-24 515 280)"/>
+    <!-- Frutos de tomate -->
+    <circle cx="116" cy="264" r="9" fill="#D1452C"/>
+    <circle cx="242" cy="252" r="11" fill="#C93B25"/>
+    <circle cx="268" cy="268" r="9" fill="#DF5F32"/>
+    <circle cx="388" cy="258" r="11" fill="#C93B25"/>
+    <circle cx="415" cy="242" r="9" fill="#DF5830"/>
+    <circle cx="534" cy="260" r="10" fill="#CE432B"/>
+  </g>
+  <rect y="300" width="640" height="60" fill="#29160E" opacity="0.38"/>
+</svg>

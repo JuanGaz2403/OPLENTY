@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:OPlenty.Mobile.ViewModels"
+             xmlns:m="clr-namespace:OPlenty.Mobile.Models"
+             x:Class="OPlenty.Mobile.Views.AssistantPage"
+             x:DataType="vm:AssistantViewModel"
+             Title="O'Plenty Assistant">
+
+    <Grid RowDefinitions="Auto,*,Auto,Auto,Auto">
+        <!-- Header chip -->
+        <Border Grid.Row="0" BackgroundColor="#FFFFFF" Stroke="#E6E8E3" StrokeThickness="1" Padding="16,10">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="O'Plenty Assistant" FontFamily="OpenSansSemibold" FontSize="17" />
+                <Border BackgroundColor="#E8F1EC" Stroke="#C9DFD2" StrokeShape="RoundRectangle 999"
+                        Padding="10,4" HorizontalOptions="Start">
+                    <Label Text="{Binding StatusChip}" FontSize="11.5" FontFamily="OpenSansSemibold" TextColor="#1F6E43" />
+                </Border>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Mensajes -->
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Messages}" Margin="14,10">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="m:ChatBubbleItem">
+                    <Grid Padding="0,6">
+                        <Border BackgroundColor="{Binding BubbleBgHex}" Stroke="#E6E8E3" StrokeThickness="1"
+                                StrokeShape="RoundRectangle 14" Padding="12,10"
+                                MaximumWidthRequest="320" HorizontalOptions="{Binding Alignment}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="{Binding Content}" TextColor="{Binding BubbleTextHex}" FontSize="13.5" />
+                                <Label Text="{Binding Meta}" TextColor="{Binding MetaTextHex}" FontSize="10.5" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Chips rápidos -->
+        <ScrollView Grid.Row="2" Orientation="Horizontal" Padding="14,4,14,6" HorizontalScrollBarVisibility="Never">
+            <HorizontalStackLayout Spacing="8">
+                <Button Text="Estado Lote 1" Command="{Binding SendChipCommand}" CommandParameter="¿Cuál es el estado del Lote 1?" Style="{StaticResource ChipButton}" />
+                <Button Text="Riego hoy" Command="{Binding SendChipCommand}" CommandParameter="¿Qué lotes necesitan riego hoy?" Style="{StaticResource ChipButton}" />
+                <Button Text="Resumen del campo" Command="{Binding SendChipCommand}" CommandParameter="Dame un resumen del campo." Style="{StaticResource ChipButton}" />
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <!-- Composer -->
+        <Border Grid.Row="3" BackgroundColor="#FFFFFF" Stroke="#E6E8E3" StrokeThickness="1" Padding="12,10">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Border Grid.Column="0" Style="{StaticResource InputBorder}">
+                    <Entry Text="{Binding InputText}" Placeholder="Pregunta sobre tu campo..." ReturnCommand="{Binding SendCommand}" />
+                </Border>
+                <Button Grid.Column="1" Text="Enviar" Command="{Binding SendCommand}"
+                        Style="{StaticResource PrimaryButton}" HeightRequest="46" Padding="16,0"
+                        IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBool}}" />
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="4" BackgroundColor="#FFFFFF" Stroke="#E6E8E3" StrokeThickness="1" Padding="16,6">
+            <Label Text="Finca La Esperanza / Santo Domingo de Los Tsáchilas"
+                   FontSize="11.5" TextColor="#5B6660" HorizontalOptions="Center" />
+        </Border>
+    </Grid>
+</ContentPage>

@@ -1,11 +1,77 @@
-<Shell
-    x:Class="OPlenty.Mobile.AppShell"
-    xmlns:local="clr-namespace:OPlenty.Mobile"
-    Title="OPlenty.Mobile">
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell x:Class="OPlenty.Mobile.AppShell"
+       xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:views="clr-namespace:OPlenty.Mobile.Views"
+       Title="O'Plenty"
+       FlyoutBackgroundColor="#122B20"
+       FlyoutWidth="220"
+       Shell.BackgroundColor="#122B20"
+       Shell.ForegroundColor="White"
+       Shell.TitleColor="White">
 
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+    <Shell.FlyoutHeader>
+        <VerticalStackLayout Padding="20,28,20,20" Spacing="4" BackgroundColor="#122B20">
+            <Label Text="O'Plenty" FontFamily="OpenSansSemibold" FontSize="22" TextColor="White" />
+            <Label Text="INTELIGENCIA DE CAMPO" FontSize="10" CharacterSpacing="1.2" TextColor="#9EB5AA" />
+        </VerticalStackLayout>
+    </Shell.FlyoutHeader>
 
+    <Shell.ItemTemplate>
+        <DataTemplate>
+            <Grid Padding="16,12" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <BoxView Grid.Column="0" WidthRequest="6" HeightRequest="6" CornerRadius="3"
+                         Color="#34D399" VerticalOptions="Center" />
+                <Label Grid.Column="1" Text="{Binding Title}" TextColor="White"
+                       FontFamily="OpenSansSemibold" FontSize="14" VerticalOptions="Center" />
+            </Grid>
+        </DataTemplate>
+    </Shell.ItemTemplate>
+
+    <Shell.FlyoutFooter>
+        <Border Margin="14,10,14,18" Padding="14,12"
+                BackgroundColor="#1B3A2C" Stroke="#2A503E" StrokeThickness="1"
+                StrokeShape="RoundRectangle 12">
+            <VerticalStackLayout Spacing="3">
+                <HorizontalStackLayout Spacing="6">
+                    <BoxView WidthRequest="7" HeightRequest="7" CornerRadius="4" Color="#34D399" VerticalOptions="Center" />
+                    <Label Text="Campo conectado" FontSize="11" TextColor="#B7C9C0" />
+                </HorizontalStackLayout>
+                <Label Text="Finca La Esperanza" FontFamily="OpenSansSemibold" FontSize="13.5" TextColor="White" />
+                <Label Text="Santo Domingo de Los Tsáchilas" FontSize="11" TextColor="#9EB5AA" />
+                <Label Text="27,4 ha · 3 lotes" FontSize="11" TextColor="#9EB5AA" />
+            </VerticalStackLayout>
+        </Border>
+    </Shell.FlyoutFooter>
+
+    <!-- Acceso inicial (sin flyout) -->
+    <ShellContent Route="login"
+                  FlyoutItemIsVisible="False"
+                  Shell.FlyoutBehavior="Disabled"
+                  Shell.NavBarIsVisible="False"
+                  ContentTemplate="{DataTemplate views:LoginPage}" />
+
+    <FlyoutItem Title="Inicio" Route="dashboard">
+        <ShellContent ContentTemplate="{DataTemplate views:DashboardPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Mapa Interactivo" Route="map">
+        <ShellContent ContentTemplate="{DataTemplate views:MapPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Diagnóstico IA" Route="diagnostic">
+        <ShellContent ContentTemplate="{DataTemplate views:DiagnosticPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Asistente IA" Route="assistant">
+        <ShellContent ContentTemplate="{DataTemplate views:AssistantPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Alertas" Route="alerts">
+        <ShellContent ContentTemplate="{DataTemplate views:AlertsPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Perfil y Sync" Route="account">
+        <ShellContent ContentTemplate="{DataTemplate views:AccountPage}" />
+    </FlyoutItem>
 </Shell>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="bgLeaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D7E0D3"/>
+      <stop offset="100%" stop-color="#C1CFC0"/>
+    </linearGradient>
+    <linearGradient id="leafBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#458B3B"/>
+      <stop offset="65%" stop-color="#5B9E38"/>
+      <stop offset="100%" stop-color="#C4B53D"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bgLeaf)"/>
+  <!-- Tallo -->
+  <path d="M120 265 Q190 225 235 198" stroke="#537A37" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <!-- Hoja principal -->
+  <path d="M210 202 C225 100, 355 58, 495 102 C480 218, 378 282, 232 238 Z" fill="url(#leafBody)" stroke="#889235" stroke-width="6"/>
+  <!-- Bordes amarillentos (clorosis visible para análisis HSV) -->
+  <path d="M368 82 C425 84, 466 94, 495 102 C488 158, 468 202, 434 232 C416 205, 432 146, 368 82 Z" fill="#D9BD38" opacity="0.82"/>
+  <path d="M236 234 C290 262, 354 268, 405 245 C365 234, 304 232, 236 234 Z" fill="#DFC33A" opacity="0.72"/>
+  <!-- Manchas marrones / necróticas -->
+  <ellipse cx="422" cy="148" rx="18" ry="12" fill="#7D4C26" opacity="0.88" transform="rotate(-18 422 148)"/>
+  <ellipse cx="384" cy="192" rx="13" ry="9" fill="#6F4120" opacity="0.85" transform="rotate(14 384 192)"/>
+  <circle cx="448" cy="176" r="8" fill="#5D351A" opacity="0.88"/>
+  <circle cx="338" cy="138" r="6" fill="#CBB435" opacity="0.82"/>
+  <circle cx="305" cy="186" r="5" fill="#C4AD32" opacity="0.78"/>
+  <!-- Nervaduras -->
+  <g stroke="#2F6A29" stroke-width="3.5" fill="none" stroke-linecap="round" opacity="0.72">
+    <path d="M214 202 Q345 152 486 108"/>
+    <path d="M275 180 Q296 135 322 108"/>
+    <path d="M325 162 Q352 120 384 95"/>
+    <path d="M380 144 Q404 114 432 98"/>
+    <path d="M278 182 Q302 214 330 232"/>
+    <path d="M332 162 Q360 198 388 218"/>
+    <path d="M384 146 Q410 174 435 190"/>
+  </g>
+</svg>
