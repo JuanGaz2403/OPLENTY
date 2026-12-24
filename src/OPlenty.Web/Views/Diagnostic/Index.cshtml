@@ -1,0 +1,292 @@
+@model DiagnosticPageViewModel
+@{
+    ViewData["Title"] = "Diagnóstico Fitosanitario IA";
+    var r = Model.CurrentResult;
+}
+
+<div class="page-header">
+    <div>
+        <h1>Diagnóstico Fitosanitario IA</h1>
+        <p>Una foto y el contexto de tu campo para orientar el siguiente paso.</p>
+    </div>
+    <span class="badge badge-ai no-dot">@OPlentyConstants.AiEngineLabel</span>
+</div>
+
+<div class="split-2">
+    <!-- Columna Izquierda: Formulario -->
+    <section class="card">
+        <h2 style="font-size:18px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+            @SvgIcons.Scan(18) Analiza una planta
+        </h2>
+
+        <form asp-action="Analyze" method="post" id="diagForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="HsvJson" id="hsvJsonInput" value="@Model.HsvJson" />
+            <input type="hidden" name="ImageUrl" id="imageUrlInput" value="@Model.ImageUrl" />
+
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="diagLotSelect">Terreno</label>
+                    <select class="select" name="SelectedLotId" id="diagLotSelect">
+                        @foreach (var l in Model.Lots)
+                        {
+                            var crop = l.Crops.FirstOrDefault()?.Name ?? "Cultivo";
+                            <option value="@l.Id" data-crop="@crop" selected="@(l.Id == Model.SelectedLotId)">
+                                @l.Name · @UiHelpers.FormatNumber(l.AreaHectares) ha
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="diagCropInput">Cultivo</label>
+                    <input class="input" name="CropName" id="diagCropInput" value="@Model.CropName" placeholder="Ej. Tomate" required />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Foto del cultivo</label>
+                <div class="photo-preview-box">
+                    <img id="leafPreviewImg" src="/images/hoja-ejemplo.svg" alt="Vista previa de hoja" />
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                    <span id="fileNameLabel" style="font-size:12px;color:var(--text-secondary);">hoja-ejemplo.svg (lista para análisis HSV)</span>
+                    <label class="btn btn-secondary btn-sm">
+                        @SvgIcons.Upload(14) Subir foto
+                        <input type="file" accept="image/*" id="leafFileInput" class="sr-only" />
+                    </label>
+                </div>
+
+                <div class="hsv-bars" aria-label="Resumen cromático HSV local">
+                    <div class="hsv-chip">
+                        <span style="color:var(--status-optimo-text);">Verde sano</span>
+                        <strong id="hsvGreen">-- %</strong>
+                    </div>
+                    <div class="hsv-chip">
+                        <span style="color:var(--status-alerta-text);">Amarillento</span>
+                        <strong id="hsvYellow">-- %</strong>
+                    </div>
+                    <div class="hsv-chip">
+                        <span style="color:#92400E;">Marrón</span>
+                        <strong id="hsvBrown">-- %</strong>
+                    </div>
+                    <div class="hsv-chip">
+                        <span>Matiz medio</span>
+                        <strong id="hsvHue">-- °</strong>
+                    </div>
+                </div>
+                <div style="font-size:11.5px;color:var(--text-muted);margin-top:6px;">
+                    Extracción HSV local en navegador (HTML5 Canvas). No se sube la imagen pesada en base64.
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="symptomsInput">Síntomas observados</label>
+                <textarea class="textarea" name="SymptomsText" id="symptomsInput">@Model.SymptomsText</textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="durationInput">¿Desde cuándo?</label>
+                <select class="select" name="DurationText" id="durationInput">
+                    @foreach (var opt in new[] { "Hoy mismo", "Desde hace 2 días", "Desde hace 3-5 días", "Más de una semana" })
+                    {
+                        <option value="@opt" selected="@(Model.DurationText == opt)">@opt</option>
+                    }
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" style="padding:12px;">
+                @SvgIcons.Sparkles(17) Analizar con IA
+            </button>
+            <div style="text-align:center;font-size:11.5px;color:var(--text-muted);margin-top:8px;">
+                La IA ofrece orientación. Confirma cualquier decisión en campo.
+            </div>
+        </form>
+    </section>
+
+    <!-- Columna Derecha: Resultado orientativo -->
+    <div style="display:flex;flex-direction:column;gap:18px;">
+        <section class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;">
+                <h2 style="font-size:18px;font-weight:700;">Resultado orientativo</h2>
+                @if (r is not null)
+                {
+                    <span class="badge @UiHelpers.SeverityBadgeClass(r.Severity)">
+                        @(r.Severity.HasValue ? r.Severity.Value.ToDisplay() : "Sin anomalía")
+                    </span>
+                }
+            </div>
+
+            @if (r is null)
+            {
+                <p style="color:var(--text-secondary);padding:18px 0;">
+                    Selecciona un terreno, adjunta una foto de la hoja y pulsa <strong>Analizar con IA</strong> para obtener un diagnóstico basado en sensores reales y análisis cromático HSV.
+                </p>
+            }
+            else
+            {
+                <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;">
+                    @r.LandLotName · @r.CropName · @UiHelpers.FormatStamp(r.CreatedAt)
+                </div>
+
+                <div class="diag-callout">
+                    <h3>@r.AiResultTitle</h3>
+                    <p style="color:var(--text-secondary);">@r.AiResultDetail</p>
+                </div>
+
+                <div style="font-size:13px;font-weight:700;">Evidencia disponible</div>
+                <div class="evidence-grid">
+                    <div class="evidence-box">
+                        <small>Humedad del suelo</small>
+                        <strong style="color:@(r.Evidence.SoilMoisturePct < r.Evidence.MoistureThresholdPct ? "var(--status-critico-text)" : "var(--text-primary)");">
+                            @UiHelpers.FormatNumber(r.Evidence.SoilMoisturePct) %
+                        </strong>
+                    </div>
+                    <div class="evidence-box">
+                        <small>Temperatura</small>
+                        <strong>@UiHelpers.FormatNumber(r.Evidence.TemperatureC) °C</strong>
+                    </div>
+                </div>
+
+                <div class="metrics-strip">
+                    <div>
+                        <small>Latencia IA</small>
+                        <strong>@r.Metrics.LatencyMs ms</strong>
+                    </div>
+                    <div>
+                        <small>Ahorro tokens HSV</small>
+                        <strong>~@UiHelpers.FormatNumber(r.Metrics.EstimatedTokenSavingsPct) %</strong>
+                    </div>
+                    <div>
+                        <small>Motor</small>
+                        <strong style="font-size:12.5px;">@(r.Metrics.UsedFallback ? "Fallback local" : "Groq Cloud")</strong>
+                    </div>
+                </div>
+
+                @if (r.OtherPossibleCauses.Count > 0)
+                {
+                    <div style="font-size:13.5px;font-weight:700;margin-top:10px;">Otras causas a comprobar</div>
+                    <ul class="steps-list" style="color:var(--text-secondary);">
+                        @foreach (var cause in r.OtherPossibleCauses)
+                        {
+                            <li>@cause</li>
+                        }
+                    </ul>
+                }
+            }
+        </section>
+
+        @if (r is not null && r.RecommendedSteps.Count > 0)
+        {
+            <section class="card">
+                <h2 style="font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px;">
+                    @SvgIcons.Check(18) Qué hacer ahora
+                </h2>
+                <ol class="steps-list" style="margin-top:12px;">
+                    @foreach (var step in r.RecommendedSteps)
+                    {
+                        <li>@step</li>
+                    }
+                </ol>
+                <div style="font-size:11.5px;color:var(--text-muted);margin-top:12px;">
+                    @r.Disclaimer
+                </div>
+            </section>
+        }
+    </div>
+</div>
+
+<!-- Historial CRUD -->
+<section class="card" style="margin-top:22px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <h2 style="font-size:17px;font-weight:700;">Historial de diagnósticos (@Model.History.Count)</h2>
+    </div>
+    @if (Model.History.Count == 0)
+    {
+        <p style="color:var(--text-secondary);">Aún no hay diagnósticos guardados. Realiza el primero en el formulario superior.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="oplenty-table">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Lote / Cultivo</th>
+                        <th>Resultado orientativo</th>
+                        <th>Severidad</th>
+                        <th>Ahorro HSV</th>
+                        <th>Latencia</th>
+                        <th style="text-align:right;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var h in Model.History)
+                    {
+                        <tr>
+                            <td>@UiHelpers.FormatStamp(h.CreatedAt)</td>
+                            <td><strong>@h.LandLotName</strong> · @h.CropName</td>
+                            <td>@h.AiResultTitle</td>
+                            <td><span class="badge @UiHelpers.SeverityBadgeClass(h.Severity)">@(h.Severity?.ToDisplay() ?? "Óptimo")</span></td>
+                            <td>@UiHelpers.FormatNumber(h.Metrics.EstimatedTokenSavingsPct) %</td>
+                            <td>@h.Metrics.LatencyMs ms</td>
+                            <td style="text-align:right;white-space:nowrap;">
+                                <a asp-action="Index" asp-route-viewId="@h.Id" class="btn btn-secondary btn-sm">Ver</a>
+                                <form asp-action="Delete" asp-route-id="@h.Id" method="post" style="display:inline;" onsubmit="return confirm('¿Eliminar este diagnóstico?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@section Scripts {
+<script>
+(function () {
+    var img = document.getElementById('leafPreviewImg');
+    var fileInput = document.getElementById('leafFileInput');
+    var fileLabel = document.getElementById('fileNameLabel');
+    var hsvInput = document.getElementById('hsvJsonInput');
+    var lotSelect = document.getElementById('diagLotSelect');
+    var cropInput = document.getElementById('diagCropInput');
+
+    function showHsv(hsv) {
+        if (!hsv) return;
+        document.getElementById('hsvGreen').textContent = hsv.greenPct + ' %';
+        document.getElementById('hsvYellow').textContent = hsv.yellowPct + ' %';
+        document.getElementById('hsvBrown').textContent = hsv.brownPct + ' %';
+        document.getElementById('hsvHue').textContent = hsv.meanHue + ' °';
+        hsvInput.value = JSON.stringify(hsv);
+    }
+
+    function computeFromPreview() {
+        try {
+            var hsv = window.OPlentyHsv.extractFromImageElement(img);
+            showHsv(hsv);
+        } catch (e) { }
+    }
+
+    if (img.complete) computeFromPreview();
+    else img.addEventListener('load', computeFromPreview);
+
+    fileInput.addEventListener('change', function () {
+        var file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        window.OPlentyHsv.extractFromFile(file).then(function (res) {
+            img.src = res.dataUrl;
+            fileLabel.textContent = file.name + ' (' + Math.round(file.size / 1024) + ' KB · HSV calculado localmente)';
+            showHsv(res.hsv);
+        });
+    });
+
+    lotSelect.addEventListener('change', function () {
+        var opt = lotSelect.options[lotSelect.selectedIndex];
+        if (opt && opt.dataset.crop) cropInput.value = opt.dataset.crop;
+    });
+})();
+</script>
+}

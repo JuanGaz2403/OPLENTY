@@ -1,0 +1,83 @@
+@model AssistantViewModel
+@{
+    ViewData["Title"] = "Asistente IA";
+}
+
+<div class="page-header">
+    <div>
+        <h1>O'Plenty Assistant</h1>
+        <p>Conversa con el asistente agronómico conectado a la telemetría real de tus lotes.</p>
+    </div>
+    <span class="badge badge-ai no-dot">@OPlentyConstants.AiEngineLabel</span>
+</div>
+
+<div class="assistant-page-grid">
+    <section class="card assistant-full-card" data-assistant-root>
+        <div class="assistant-subbar">
+            <span class="badge badge-ai no-dot" data-assistant-status>O'Plenty IA · Groq + HSV</span>
+            <span style="font-size:12px;color:var(--text-secondary);">Modelo: @OPlentyConstants.GroqModel</span>
+        </div>
+
+        <div class="assistant-messages" data-assistant-messages>
+            <div class="chat-msg assistant">
+                <strong>Hola, soy O'Plenty Assistant</strong>
+                <div style="margin-top:6px;">Conozco la humedad, temperatura y estado actual de tus @Model.Lots.Count lotes@(Model.Weather is not null ? $", además del clima ({Model.Weather.Condition}, {UiHelpers.FormatNumber(Model.Weather.TemperatureC)} °C)" : ""). ¿Qué te gustaría revisar hoy?</div>
+                <span class="chat-msg-meta">@OPlentyConstants.AiEngineLabel</span>
+            </div>
+        </div>
+
+        <div class="assistant-chips">
+            <button type="button" class="chip-btn" data-assistant-chip="¿Cuál es el estado del Lote 1?">Estado Lote 1</button>
+            <button type="button" class="chip-btn" data-assistant-chip="¿Qué lotes necesitan riego hoy?">Riego hoy</button>
+            <button type="button" class="chip-btn" data-assistant-chip="¿Cuál lote está en mayor riesgo económico?">Riesgo económico</button>
+            <button type="button" class="chip-btn" data-assistant-chip="Dame un resumen ejecutivo del campo.">Resumen del campo</button>
+        </div>
+
+        <form class="assistant-composer" data-assistant-form>
+            <div class="assistant-attach-preview" data-assistant-attach-preview>
+                <span data-assistant-attach-label>Foto lista</span>
+                <button type="button" class="btn-ghost btn-sm" data-assistant-attach-clear style="padding:2px 6px;">Quitar</button>
+            </div>
+            <div class="assistant-input-row">
+                <label class="icon-btn" style="width:32px;height:32px;border:none;" title="Adjuntar foto (se envía solo el resumen HSV)">
+                    @SvgIcons.Paperclip(16)
+                    <input type="file" accept="image/*" class="sr-only" data-assistant-file />
+                </label>
+                <input type="text" placeholder="Escribe tu consulta o adjunta una foto de hoja..." data-assistant-input autocomplete="off" />
+                <button type="submit" class="btn btn-primary btn-sm">
+                    @SvgIcons.Send(15) Enviar
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <aside style="display:flex;flex-direction:column;gap:14px;">
+        <div class="card">
+            <h2 style="font-size:15px;font-weight:700;margin-bottom:12px;">Contexto vivo inyectado</h2>
+            @foreach (var lot in Model.Lots)
+            {
+                <div style="padding:10px 0;border-bottom:1px solid var(--border-subtle);">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                        <strong>@lot.Name · @lot.CropName</strong>
+                        <span class="badge @UiHelpers.StatusBadgeClass(lot.HealthStatus)">@lot.HealthStatus.ToDisplay()</span>
+                    </div>
+                    <div style="font-size:12.5px;color:var(--text-secondary);margin-top:4px;">
+                        Humedad @UiHelpers.FormatNumber(lot.SoilMoisturePct) % · @UiHelpers.FormatNumber(lot.TemperatureC) °C
+                    </div>
+                </div>
+            }
+            @if (Model.Weather is not null)
+            {
+                <div style="margin-top:12px;font-size:12.5px;color:var(--text-secondary);">
+                    <strong style="color:var(--text-primary);">Clima:</strong> @Model.Weather.Condition · @UiHelpers.FormatNumber(Model.Weather.TemperatureC) °C · Lluvia @Model.Weather.RainProbabilityPct %
+                </div>
+            }
+        </div>
+        <div class="card" style="background:#EFF5F1;border-color:#CCE0D3;">
+            <strong style="font-size:13px;color:var(--brand-primary);">Ahorro inteligente de tokens</strong>
+            <p style="font-size:12.5px;color:var(--text-secondary);margin-top:4px;">
+                Si adjuntas una foto, el navegador extrae su resumen cromático HSV localmente y envía solo ~120 tokens en lugar de la imagen completa.
+            </p>
+        </div>
+    </aside>
+</div>

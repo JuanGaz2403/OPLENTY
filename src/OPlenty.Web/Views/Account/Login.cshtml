@@ -1,0 +1,109 @@
+@model LoginViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Iniciar Sesión — O'Plenty</title>
+    <link rel="stylesheet" href="~/css/oplenty-theme.css" asp-append-version="true" />
+</head>
+<body>
+<div class="auth-split">
+    <section class="auth-hero">
+        <div class="auth-brand">
+            @SvgIcons.Sprout(26)
+            <span>O'Plenty</span>
+        </div>
+
+        <div class="auth-hero-copy">
+            <div class="auth-eyebrow">Cultiva con conocimiento</div>
+            <h1>Cada dato cuenta.<br />Cada cosecha importa.</h1>
+            <p class="auth-lead">O'Plenty: Smart Crop &amp; Field Intelligence</p>
+            <p class="auth-sub">Conecta con tu campo. Anticipa lo que necesita. Toma mejores decisiones, cada día.</p>
+        </div>
+
+        <div class="auth-hero-foot">
+            <span>Agricultura de precisión, sin complicaciones.</span>
+            <span>© 2026</span>
+        </div>
+    </section>
+
+    <section class="auth-panel">
+        <div class="auth-card">
+            <div class="auth-icon-tile">@SvgIcons.Sprout(22)</div>
+            <h2>Tu campo te espera</h2>
+            <p class="auth-desc">Inicia sesión para ver cómo crecen tus cultivos.</p>
+
+            @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+            {
+                <div class="notice @(Model.ApiOffline ? "notice-warning" : "notice-error")" role="alert">
+                    <span>@Model.ErrorMessage</span>
+                </div>
+            }
+
+            <form asp-action="Login" method="post" novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="ReturnUrl" />
+
+                <div class="form-group">
+                    <label asp-for="Email" class="form-label">Correo electrónico</label>
+                    <div class="input-with-icon">
+                        <span class="input-icon">@SvgIcons.Mail()</span>
+                        <input asp-for="Email" class="input" placeholder="nombre@tufinca.com" autocomplete="username" />
+                    </div>
+                    <span asp-validation-for="Email" class="form-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Password" class="form-label">Contraseña</label>
+                    <div class="input-with-icon">
+                        <span class="input-icon">@SvgIcons.Lock()</span>
+                        <input asp-for="Password" id="loginPassword" type="password" class="input" placeholder="•••••••••••" autocomplete="current-password" />
+                        <button type="button" class="input-action" id="togglePwdBtn" aria-label="Mostrar contraseña">
+                            @SvgIcons.Eye()
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" class="form-error"></span>
+                </div>
+
+                <div class="auth-row">
+                    <label class="checkbox-label">
+                        <input asp-for="RememberMe" type="checkbox" />
+                        <span>Recordarme</span>
+                    </label>
+                    <a asp-action="Recover" style="font-weight:600;">¿Olvidaste tu contraseña?</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" style="padding:12px;">
+                    Iniciar Sesión
+                </button>
+            </form>
+
+            <div class="demo-hint">
+                <span>Demo: <strong>admin@tufinca.com</strong></span>
+                <button type="button" class="btn btn-secondary btn-sm" id="fillDemoBtn">Autocompletar</button>
+            </div>
+
+            <div class="auth-safe">
+                @SvgIcons.Shield(14)
+                <span>Tus datos y tu campo, siempre protegidos.</span>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+document.getElementById('fillDemoBtn')?.addEventListener('click', function () {
+    document.getElementById('Email').value = 'admin@tufinca.com';
+    document.getElementById('loginPassword').value = 'OPlenty2026!';
+});
+document.getElementById('togglePwdBtn')?.addEventListener('click', function () {
+    var input = document.getElementById('loginPassword');
+    input.type = input.type === 'password' ? 'text' : 'password';
+});
+</script>
+</body>
+</html>

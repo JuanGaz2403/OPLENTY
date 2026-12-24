@@ -1,0 +1,153 @@
+@{
+    var shell = ViewData["Shell"] as ShellViewModel ?? new ShellViewModel();
+    var active = shell.ActiveController;
+    string NavClass(string name) => active.Equals(name, StringComparison.OrdinalIgnoreCase) ? "nav-item active" : "nav-item";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — O'Plenty</title>
+    <link rel="stylesheet" href="~/css/oplenty-theme.css" asp-append-version="true" />
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar" aria-label="Menú principal">
+        <a asp-controller="Home" asp-action="Index" class="sidebar-brand">
+            @SvgIcons.Sprout(26)
+            <span class="sidebar-brand-text">
+                <strong>O'Plenty</strong>
+                <span>Inteligencia de campo</span>
+            </span>
+        </a>
+
+        <nav class="sidebar-nav">
+            <a asp-controller="Home" asp-action="Index" class="@NavClass("Home")">
+                @SvgIcons.Grid() <span>Inicio</span>
+            </a>
+            <a asp-controller="Map" asp-action="Index" class="@NavClass("Map")">
+                @SvgIcons.Map() <span>Mapa Interactivo</span>
+            </a>
+            <a asp-controller="Assistant" asp-action="Index" class="@NavClass("Assistant")">
+                @SvgIcons.Sparkles() <span>Asistente IA</span>
+            </a>
+
+            <div class="sidebar-section-label">Gestión del campo</div>
+
+            <a asp-controller="Diagnostic" asp-action="Index" class="@NavClass("Diagnostic")">
+                @SvgIcons.Scan() <span>Diagnóstico IA</span>
+            </a>
+            <a asp-controller="Cameras" asp-action="Index" class="@NavClass("Cameras")">
+                @SvgIcons.Camera() <span>Cámaras y monitoreo</span>
+            </a>
+            <a asp-controller="Alerts" asp-action="Index" class="@NavClass("Alerts")">
+                @SvgIcons.Bell() <span>Alertas</span>
+                @if (shell.ActiveAlertsCount > 0)
+                {
+                    <span class="nav-badge">@shell.ActiveAlertsCount</span>
+                }
+            </a>
+            <a asp-controller="Lots" asp-action="Index" class="@NavClass("Lots")">
+                @SvgIcons.Sprout(18) <span>Terrenos y cultivos</span>
+            </a>
+            <a asp-controller="Nodes" asp-action="Index" class="@NavClass("Nodes")">
+                @SvgIcons.Cpu() <span>Nodos IoT</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-farm-card">
+            <div class="sidebar-farm-status">
+                <span class="dot-live @(shell.ApiOnline ? "" : "dot-offline")"></span>
+                <span>@(shell.ApiOnline ? "Campo conectado" : "API desconectada")</span>
+            </div>
+            <strong>@shell.FarmName</strong>
+            <small>@UiHelpers.FormatNumber(shell.TotalHectares) ha · @shell.LotCount @(shell.LotCount == 1 ? "lote" : "lotes")</small>
+        </div>
+        <div class="sidebar-copy">O'Plenty © 2026</div>
+    </aside>
+
+    <div class="app-main">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button type="button" class="topbar-menu-btn" data-sidebar-toggle aria-label="Abrir menú">
+                    @SvgIcons.Menu()
+                </button>
+                <div class="topbar-location">
+                    @SvgIcons.Pin(15)
+                    <strong>@shell.FarmName</strong>
+                    <span>/ @shell.FarmLocation</span>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <span class="topbar-updated">
+                    <span class="dot-live @(shell.ApiOnline ? "" : "dot-offline")"></span>
+                    @if (shell.LastUpdatedAt.HasValue)
+                    {
+                        <span>Actualizado a las @UiHelpers.FormatTime(shell.LastUpdatedAt.Value)</span>
+                    }
+                    else
+                    {
+                        <span>@(shell.ApiOnline ? "En línea" : "Sin conexión con la API")</span>
+                    }
+                </span>
+
+                <a asp-controller="Alerts" asp-action="Index" class="icon-btn" title="Alertas activas" aria-label="Alertas activas">
+                    @SvgIcons.Bell(17)
+                    @if (shell.ActiveAlertsCount > 0)
+                    {
+                        <span class="icon-btn-badge">@shell.ActiveAlertsCount</span>
+                    }
+                </a>
+
+                <div class="user-chip" title="@shell.UserName (@shell.UserRole)">
+                    <span class="avatar">@shell.UserInitials</span>
+                </div>
+
+                <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline;">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="icon-btn" title="Cerrar sesión" aria-label="Cerrar sesión">
+                        @SvgIcons.Logout()
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        <main class="content-wrap">
+            @if (!shell.ApiOnline && !string.IsNullOrWhiteSpace(shell.ApiError))
+            {
+                <div class="notice notice-warning" role="alert">
+                    <div>
+                        <strong>Sin conexión con OPlenty.Api:</strong> @shell.ApiError
+                        <span>Inicia la API con <code>dotnet run --project src/OPlenty.Api</code> y recarga la página.</span>
+                    </div>
+                </div>
+            }
+
+            @if (TempData["Success"] is string okMsg)
+            {
+                <div class="notice notice-success" role="status">
+                    <span>@okMsg</span>
+                </div>
+            }
+            @if (TempData["Error"] is string errMsg)
+            {
+                <div class="notice notice-error" role="alert">
+                    <span>@errMsg</span>
+                </div>
+            }
+
+            @RenderBody()
+        </main>
+    </div>
+</div>
+
+@await Html.PartialAsync("_AssistantDrawer", shell)
+
+<script src="~/js/oplenty-hsv.js" asp-append-version="true"></script>
+<script src="~/js/oplenty-assistant.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

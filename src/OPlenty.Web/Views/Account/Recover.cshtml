@@ -1,0 +1,81 @@
+@model RecoverViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recuperar acceso — O'Plenty</title>
+    <link rel="stylesheet" href="~/css/oplenty-theme.css" asp-append-version="true" />
+</head>
+<body>
+<div class="auth-split">
+    <section class="auth-hero">
+        <div class="auth-brand">
+            @SvgIcons.Sprout(26)
+            <span>O'Plenty</span>
+        </div>
+
+        <div class="auth-hero-copy">
+            <div class="auth-eyebrow">Cultiva con conocimiento</div>
+            <h1>Cada dato cuenta.<br />Cada cosecha importa.</h1>
+            <p class="auth-lead">O'Plenty: Smart Crop &amp; Field Intelligence</p>
+            <p class="auth-sub">Conecta con tu campo. Anticipa lo que necesita. Toma mejores decisiones, cada día.</p>
+        </div>
+
+        <div class="auth-hero-foot">
+            <span>Agricultura de precisión, sin complicaciones.</span>
+            <span>© 2026</span>
+        </div>
+    </section>
+
+    <section class="auth-panel">
+        <div class="auth-card">
+            <div class="auth-icon-tile">@SvgIcons.Sprout(22)</div>
+            <h2>Recupera tu acceso</h2>
+            <p class="auth-desc">Te enviaremos un enlace para restablecer tu contraseña.</p>
+
+            @if (Model.Submitted && !string.IsNullOrWhiteSpace(Model.ResultMessage))
+            {
+                <div class="notice notice-success" role="status">
+                    <span>@Model.ResultMessage</span>
+                </div>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+            {
+                <div class="notice notice-error" role="alert">
+                    <span>@Model.ErrorMessage</span>
+                </div>
+            }
+
+            <form asp-action="Recover" method="post" novalidate>
+                @Html.AntiForgeryToken()
+                <div class="form-group">
+                    <label asp-for="Email" class="form-label">Correo electrónico</label>
+                    <div class="input-with-icon">
+                        <span class="input-icon">@SvgIcons.Mail()</span>
+                        <input asp-for="Email" class="input" placeholder="nombre@tufinca.com" />
+                    </div>
+                    <span asp-validation-for="Email" class="form-error"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" style="padding:12px;">
+                    Enviar enlace de recuperación
+                </button>
+            </form>
+
+            <div style="text-align:center;margin-top:18px;">
+                <a asp-action="Login" style="font-weight:600;font-size:13.5px;">← Volver a Iniciar sesión</a>
+            </div>
+
+            <div class="auth-safe">
+                @SvgIcons.Shield(14)
+                <span>Tus datos y tu campo, siempre protegidos.</span>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

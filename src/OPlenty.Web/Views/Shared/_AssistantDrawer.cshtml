@@ -1,0 +1,74 @@
+@model ShellViewModel
+
+<div id="assistantBackdrop" class="drawer-backdrop"></div>
+<aside id="assistantDrawer" class="assistant-drawer" aria-label="O'Plenty Assistant" data-assistant-root>
+    <div class="assistant-header">
+        <div class="assistant-title">
+            <span class="assistant-title-icon">@SvgIcons.Sparkles(18)</span>
+            <div>
+                <strong style="font-size:15px;">O'Plenty Assistant</strong>
+                <div style="font-size:11.5px;color:var(--text-secondary);">Asistente agronómico contextual</div>
+            </div>
+        </div>
+        <button type="button" class="icon-btn" data-close-assistant aria-label="Cerrar asistente">
+            @SvgIcons.X(16)
+        </button>
+    </div>
+
+    <div class="assistant-subbar">
+        <span class="badge badge-ai no-dot" data-assistant-status>O'Plenty IA · Groq + HSV</span>
+        <a asp-controller="Assistant" asp-action="Index" style="font-size:12px;font-weight:600;">Abrir vista completa ↗</a>
+    </div>
+
+    <div class="assistant-messages" data-assistant-messages>
+        <div class="chat-msg assistant">
+            <strong>Tu campo, en resumen</strong>
+            @if (Model.Lots.Count > 0)
+            {
+                foreach (var l in Model.Lots)
+                {
+                    var color = l.HealthStatus == LotHealthStatus.Critico ? "var(--status-critico-text)"
+                              : l.HealthStatus == LotHealthStatus.Alerta ? "var(--status-alerta-text)"
+                              : "var(--status-optimo-text)";
+                    <div style="margin-top:8px;">
+                        <strong style="color:@color;">@l.Name · @l.HealthStatus.ToDisplay()</strong>
+                        <div style="font-size:12.5px;color:var(--text-secondary);">
+                            @UiHelpers.FormatNumber(l.SoilMoisturePct) % · @UiHelpers.FormatNumber(l.TemperatureC) °C. @l.RecommendedAction
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div style="margin-top:6px;color:var(--text-secondary);">Pregúntame sobre la humedad, el riego o la salud de tus lotes.</div>
+            }
+            <span class="chat-msg-meta">@OPlentyConstants.AiEngineLabel</span>
+        </div>
+    </div>
+
+    <div class="assistant-chips">
+        <button type="button" class="chip-btn" data-assistant-chip="¿Cuál es el estado del Lote 1?">Estado Lote 1</button>
+        <button type="button" class="chip-btn" data-assistant-chip="¿Qué lotes necesitan riego hoy?">Riego hoy</button>
+        <button type="button" class="chip-btn" data-assistant-chip="Dame un resumen general del campo.">Resumen</button>
+    </div>
+
+    <form class="assistant-composer" data-assistant-form>
+        <div class="assistant-attach-preview" data-assistant-attach-preview>
+            <span data-assistant-attach-label>Foto lista</span>
+            <button type="button" class="btn-ghost btn-sm" data-assistant-attach-clear style="padding:2px 6px;">Quitar</button>
+        </div>
+        <div class="assistant-input-row">
+            <label class="icon-btn" style="width:30px;height:30px;border:none;" title="Adjuntar foto (análisis HSV local)">
+                @SvgIcons.Paperclip(15)
+                <input type="file" accept="image/*" class="sr-only" data-assistant-file />
+            </label>
+            <input type="text" placeholder="Pregunta sobre tu campo..." data-assistant-input autocomplete="off" />
+            <button type="submit" class="btn btn-primary btn-sm" style="padding:7px 10px;" aria-label="Enviar">
+                @SvgIcons.Send(15)
+            </button>
+        </div>
+        <div style="text-align:center;font-size:11px;color:var(--text-muted);margin-top:8px;">
+            Orientación IA · Valida las decisiones en campo.
+        </div>
+    </form>
+</aside>

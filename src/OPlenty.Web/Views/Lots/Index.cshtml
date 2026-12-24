@@ -1,0 +1,272 @@
+@model LotsCropsPageViewModel
+@{
+    ViewData["Title"] = "Terrenos y cultivos";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Terrenos y cultivos</h1>
+        <p>Organiza cada lote y los cultivos que crecen en él.</p>
+    </div>
+    <div class="page-date">
+        @SvgIcons.Calendar()
+        <span>@UiHelpers.FormatDateLong(DateTime.UtcNow)</span>
+    </div>
+</div>
+
+<section class="kpi-grid">
+    <article class="kpi-card">
+        <div class="kpi-head"><span>Superficie total</span></div>
+        <div class="kpi-value">@UiHelpers.FormatNumber(Model.TotalHectares)<small>ha</small></div>
+        <div class="kpi-foot"><span>Suma de lotes registrados</span></div>
+    </article>
+    <article class="kpi-card">
+        <div class="kpi-head"><span>Terrenos</span></div>
+        <div class="kpi-value">@Model.Lots.Count</div>
+        <div class="kpi-foot"><span>Activos en Finca La Esperanza</span></div>
+    </article>
+    <article class="kpi-card">
+        <div class="kpi-head"><span>Cultivos</span></div>
+        <div class="kpi-value">@Model.Crops.Count</div>
+        <div class="kpi-foot"><span>Ciclos registrados</span></div>
+    </article>
+</section>
+
+<div class="split-main-side" style="margin-top:22px;">
+    <!-- Listado de lotes y cultivos -->
+    <section>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <h2 style="font-size:18px;font-weight:700;">Tus terrenos</h2>
+            <span style="font-size:12.5px;color:var(--text-secondary);">@Model.Lots.Count registrados</span>
+        </div>
+
+        @foreach (var lot in Model.Lots)
+        {
+            var mainCrop = lot.Crops.FirstOrDefault();
+            var img = UiHelpers.LotImage(mainCrop?.Name, lot.Name);
+            <article class="lot-manage-card">
+                <div class="lot-manage-top">
+                    <img src="@img" alt="@lot.Name" class="lot-thumb" />
+                    <div>
+                        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+                            <div>
+                                <h3 style="font-size:18px;">@lot.Name</h3>
+                                <div style="font-size:12.5px;color:var(--text-secondary);">
+                                    @UiHelpers.FormatNumber(lot.AreaHectares) ha · @lot.Crops.Count @(lot.Crops.Count == 1 ? "cultivo asociado" : "cultivos asociados")
+                                    · Umbral @UiHelpers.FormatNumber(lot.MoistureThresholdPct) %
+                                </div>
+                                <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">@lot.Location</div>
+                            </div>
+                            <span class="badge @UiHelpers.StatusBadgeClass(lot.HealthStatus)">@lot.HealthStatus.ToDisplay()</span>
+                        </div>
+
+                        <div class="lot-metrics" style="margin-top:8px;">
+                            <span class="lot-metric">@SvgIcons.Droplet(14) @UiHelpers.FormatNumber(lot.LatestReading?.SoilMoisturePct) %</span>
+                            <span class="lot-metric">@SvgIcons.Thermometer(14) @UiHelpers.FormatNumber(lot.LatestReading?.TemperatureC) °C</span>
+                            <span style="font-size:12.5px;color:var(--text-secondary);font-weight:500;">@UiHelpers.FormatUsd(lot.EstimatedMonthlyProfitUsd)/mes</span>
+                        </div>
+
+                        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-secondary btn-sm"
+                                    onclick="openEditLot(@lot.Id, '@Html.Raw(lot.Name.Replace("'", "\\'"))', '@lot.AreaHectares.ToString(System.Globalization.CultureInfo.InvariantCulture)', '@Html.Raw((lot.Location ?? "").Replace("'", "\\'"))', '@lot.MoistureThresholdPct.ToString(System.Globalization.CultureInfo.InvariantCulture)', '@lot.EstimatedMonthlyProfitUsd.ToString(System.Globalization.CultureInfo.InvariantCulture)')">
+                                @SvgIcons.Edit(13) Editar
+                            </button>
+                            <a asp-controller="Map" asp-action="Index" asp-route-lotId="@lot.Id" class="btn btn-ghost btn-sm">Ver mapa ↗</a>
+                            <form asp-action="DeleteLot" asp-route-id="@lot.Id" method="post" style="display:inline;" onsubmit="return confirm('¿Archivar/eliminar este terreno y sus datos asociados?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-danger btn-sm">@SvgIcons.Trash(13) Eliminar</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                @if (lot.Crops.Count > 0)
+                {
+                    <div class="crop-list-inline">
+                        <strong style="font-size:11.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;">Cultivos asociados</strong>
+                        @foreach (var c in lot.Crops)
+                        {
+                            <div class="crop-chip-row">
+                                <div>
+                                    <strong>@c.Name</strong>@(string.IsNullOrEmpty(c.Variety) ? "" : $" · {c.Variety}")
+                                    <span style="color:var(--text-secondary);"> — @UiHelpers.FormatNumber(c.AreaHectares) ha · @(c.PhenologicalStage ?? "En desarrollo")</span>
+                                </div>
+                                <div style="display:flex;gap:6px;">
+                                    <button type="button" class="btn btn-secondary btn-sm"
+                                            onclick="openEditCrop(@c.Id, @c.LandLotId, '@Html.Raw(c.Name.Replace("'", "\\'"))', '@Html.Raw((c.Variety ?? "").Replace("'", "\\'"))', '@c.AreaHectares.ToString(System.Globalization.CultureInfo.InvariantCulture)', '@c.PlantingDate.ToString("yyyy-MM-dd")', '@Html.Raw((c.PhenologicalStage ?? "").Replace("'", "\\'"))', '@Html.Raw((c.RecommendedAction ?? "").Replace("'", "\\'"))')">
+                                        @SvgIcons.Edit(13)
+                                    </button>
+                                    <form asp-action="DeleteCrop" asp-route-id="@c.Id" method="post" style="display:inline;" onsubmit="return confirm('¿Eliminar este cultivo?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-danger btn-sm">@SvgIcons.Trash(13)</button>
+                                    </form>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </article>
+        }
+    </section>
+
+    <!-- Formularios simultáneos a la derecha -->
+    <aside style="display:flex;flex-direction:column;gap:18px;">
+        <section class="card">
+            <h2 style="font-size:17px;font-weight:700;margin-bottom:4px;">Añadir terreno</h2>
+            <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;">Registra un nuevo lote en Finca La Esperanza.</p>
+            <form asp-action="CreateLot" method="post">
+                @Html.AntiForgeryToken()
+                <div class="form-group">
+                    <label class="form-label">Nombre del terreno *</label>
+                    <input name="Name" class="input" placeholder="Ej. Lote 4" required />
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Superficie (ha) *</label>
+                        <input name="AreaHectares" type="number" step="0.1" min="0.01" class="input" placeholder="2.5" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Umbral humedad (%)</label>
+                        <input name="MoistureThresholdPct" type="number" step="1" min="0" max="100" class="input" value="45" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Ubicación *</label>
+                    <input name="Location" class="input" value="Santo Domingo de Los Tsáchilas" required />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Utilidad mensual estimada (USD)</label>
+                    <input name="EstimatedMonthlyProfitUsd" type="number" step="10" min="0" class="input" value="1200" />
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">@SvgIcons.Plus(15) Guardar terreno</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2 style="font-size:17px;font-weight:700;margin-bottom:4px;">Añadir cultivo</h2>
+            <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;">Asocia un cultivo a uno de tus lotes.</p>
+            <form asp-action="CreateCrop" method="post">
+                @Html.AntiForgeryToken()
+                <div class="form-group">
+                    <label class="form-label">Terreno *</label>
+                    <select name="LandLotId" class="select" required>
+                        @foreach (var l in Model.Lots)
+                        {
+                            <option value="@l.Id">@l.Name (@UiHelpers.FormatNumber(l.AreaHectares) ha)</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Cultivo *</label>
+                        <input name="Name" class="input" placeholder="Ej. Cacao" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Variedad</label>
+                        <input name="Variety" class="input" placeholder="Ej. CCN-51" />
+                    </div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Superficie (ha) *</label>
+                        <input name="AreaHectares" type="number" step="0.1" min="0.01" class="input" placeholder="2.5" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Fecha siembra</label>
+                        <input name="PlantingDate" type="date" class="input" value="@DateTime.UtcNow.ToString("yyyy-MM-dd")" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Etapa fenológica</label>
+                    <input name="PhenologicalStage" class="input" placeholder="Ej. Desarrollo vegetativo" />
+                </div>
+                <button type="submit" class="btn btn-secondary btn-block">@SvgIcons.Plus(15) Guardar cultivo</button>
+            </form>
+        </section>
+    </aside>
+</div>
+
+<!-- Modal Editar Terreno -->
+<div class="modal-backdrop" id="editLotModal">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h2 style="font-size:18px;font-weight:700;">Editar terreno</h2>
+            <button type="button" class="icon-btn" onclick="closeModal('editLotModal')">@SvgIcons.X(16)</button>
+        </div>
+        <form asp-action="UpdateLot" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" id="editLotId" />
+            <div class="form-group"><label class="form-label">Nombre</label><input name="Name" id="editLotName" class="input" required /></div>
+            <div class="form-grid-2">
+                <div class="form-group"><label class="form-label">Superficie (ha)</label><input name="AreaHectares" id="editLotArea" type="number" step="0.01" class="input" required /></div>
+                <div class="form-group"><label class="form-label">Umbral humedad (%)</label><input name="MoistureThresholdPct" id="editLotThreshold" type="number" step="0.1" class="input" /></div>
+            </div>
+            <div class="form-group"><label class="form-label">Ubicación</label><input name="Location" id="editLotLocation" class="input" /></div>
+            <div class="form-group"><label class="form-label">Utilidad mensual USD</label><input name="EstimatedMonthlyProfitUsd" id="editLotProfit" type="number" step="1" class="input" /></div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('editLotModal')">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar cambios</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Editar Cultivo -->
+<div class="modal-backdrop" id="editCropModal">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h2 style="font-size:18px;font-weight:700;">Editar cultivo</h2>
+            <button type="button" class="icon-btn" onclick="closeModal('editCropModal')">@SvgIcons.X(16)</button>
+        </div>
+        <form asp-action="UpdateCrop" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" id="editCropId" />
+            <div class="form-group">
+                <label class="form-label">Terreno</label>
+                <select name="LandLotId" id="editCropLotId" class="select">
+                    @foreach (var l in Model.Lots) { <option value="@l.Id">@l.Name</option> }
+                </select>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group"><label class="form-label">Nombre</label><input name="Name" id="editCropName" class="input" required /></div>
+                <div class="form-group"><label class="form-label">Variedad</label><input name="Variety" id="editCropVariety" class="input" /></div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group"><label class="form-label">Superficie (ha)</label><input name="AreaHectares" id="editCropArea" type="number" step="0.01" class="input" required /></div>
+                <div class="form-group"><label class="form-label">Fecha siembra</label><input name="PlantingDate" id="editCropDate" type="date" class="input" /></div>
+            </div>
+            <div class="form-group"><label class="form-label">Etapa fenológica</label><input name="PhenologicalStage" id="editCropStage" class="input" /></div>
+            <div class="form-group"><label class="form-label">Acción recomendada</label><input name="RecommendedAction" id="editCropAction" class="input" /></div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('editCropModal')">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar cambios</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openEditLot(id, name, area, loc, thr, prof) {
+    document.getElementById('editLotId').value = id;
+    document.getElementById('editLotName').value = name;
+    document.getElementById('editLotArea').value = area;
+    document.getElementById('editLotLocation').value = loc;
+    document.getElementById('editLotThreshold').value = thr;
+    document.getElementById('editLotProfit').value = prof;
+    document.getElementById('editLotModal').classList.add('open');
+}
+function openEditCrop(id, lotId, name, variety, area, date, stage, action) {
+    document.getElementById('editCropId').value = id;
+    document.getElementById('editCropLotId').value = lotId;
+    document.getElementById('editCropName').value = name;
+    document.getElementById('editCropVariety').value = variety;
+    document.getElementById('editCropArea').value = area;
+    document.getElementById('editCropDate').value = date;
+    document.getElementById('editCropStage').value = stage;
+    document.getElementById('editCropAction').value = action;
+    document.getElementById('editCropModal').classList.add('open');
+}
+</script>
+}

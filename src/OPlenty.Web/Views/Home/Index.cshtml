@@ -1,0 +1,188 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Inicio";
+    var s = Model.Summary;
+}
+
+<div class="page-header">
+    <div>
+        <h1>Una mirada a tu campo</h1>
+        <p>Todo lo que necesitas saber para empezar el día.</p>
+    </div>
+    <div class="page-date">
+        @SvgIcons.Calendar()
+        <span>@UiHelpers.FormatDateLong(DateTime.UtcNow)</span>
+    </div>
+</div>
+
+@if (s is null)
+{
+    <div class="card">
+        <h3>No se pudo cargar el resumen de la finca</h3>
+        <p style="color:var(--text-secondary);margin-top:6px;">@(Model.ErrorMessage ?? "Verifica que OPlenty.Api esté ejecutándose.")</p>
+    </div>
+    return;
+}
+
+@{
+    var belowThreshold = s.Lots.Count(l => l.SoilMoisturePct.HasValue && l.SoilMoisturePct < l.MoistureThresholdPct);
+    var maxTemp = s.Lots.Where(l => l.TemperatureC.HasValue).Select(l => l.TemperatureC!.Value).DefaultIfEmpty(0).Max();
+}
+
+<section class="kpi-grid" aria-label="Indicadores principales">
+    <article class="kpi-card">
+        <div class="kpi-head">
+            <span>Humedad media del suelo</span>
+            <span class="kpi-icon">@SvgIcons.Droplet()</span>
+        </div>
+        <div class="kpi-value">@UiHelpers.FormatNumber(s.AvgSoilMoisturePct)<small>%</small></div>
+        <div class="kpi-foot">
+            <span>Promedio de los @s.Lots.Count lotes</span>
+            <strong style="color:@(belowThreshold > 0 ? "var(--status-critico-text)" : "var(--brand-primary)");">
+                @(belowThreshold > 0 ? $"{belowThreshold} por debajo del objetivo" : "Todos en rango")
+            </strong>
+        </div>
+    </article>
+
+    <article class="kpi-card">
+        <div class="kpi-head">
+            <span>Temperatura media</span>
+            <span class="kpi-icon">@SvgIcons.Thermometer()</span>
+        </div>
+        <div class="kpi-value">@UiHelpers.FormatNumber(s.AvgTemperatureC)<small>°C</small></div>
+        <div class="kpi-foot">
+            <span>Sensores de campo</span>
+            <strong>Máxima: @UiHelpers.FormatNumber(maxTemp) °C</strong>
+        </div>
+    </article>
+
+    <article class="kpi-card">
+        <div class="kpi-head">
+            <span>Clima de hoy</span>
+            <span class="kpi-icon">@SvgIcons.Sun()</span>
+        </div>
+        <div class="kpi-value" style="font-size:32px;">@s.Weather.Condition</div>
+        <div class="kpi-foot">
+            <span>Viento @UiHelpers.FormatNumber(s.Weather.WindSpeedKmh, "0") km/h · @s.Weather.WindDirection</span>
+            <strong>Lluvia: @s.Weather.RainProbabilityPct %</strong>
+        </div>
+    </article>
+</section>
+
+<div class="section-header">
+    <div>
+        <h2>Tus cultivos, en tiempo real</h2>
+        <p>@s.Lots.Count(l => !string.IsNullOrEmpty(l.CameraCode)) cámaras conectadas · @OPlentyConstants.AiEngineLabel</p>
+    </div>
+    <a asp-controller="Map" asp-action="Index" class="btn btn-secondary">
+        @SvgIcons.Map(16) Abrir mapa
+    </a>
+</div>
+
+<section class="lots-grid">
+    @foreach (var lot in s.Lots)
+    {
+        var img = UiHelpers.LotImage(lot.CropName, lot.Name);
+        <article class="lot-card">
+            <div class="lot-media">
+                <img src="@img" alt="@lot.Name - @lot.CropName" />
+                <span class="cam-pill">
+                    <span class="dot-live"></span>
+                    @(lot.CameraCode ?? "CAM") · EN VIVO
+                </span>
+                @if (lot.LastReadingAt.HasValue)
+                {
+                    <span class="cam-stamp">@UiHelpers.FormatStamp(lot.LastReadingAt.Value)</span>
+                }
+            </div>
+            <div class="lot-body">
+                <div class="lot-title-row">
+                    <div>
+                        <h3>@lot.Name</h3>
+                        <div class="lot-meta">@lot.CropName · @UiHelpers.FormatNumber(lot.AreaHectares) ha</div>
+                    </div>
+                    <span class="badge @UiHelpers.StatusBadgeClass(lot.HealthStatus)">@lot.HealthStatus.ToDisplay()</span>
+                </div>
+
+                <div class="lot-metrics">
+                    <span class="lot-metric">@SvgIcons.Droplet(15) @UiHelpers.FormatNumber(lot.SoilMoisturePct) %</span>
+                    <span class="lot-metric">@SvgIcons.Thermometer(15) @UiHelpers.FormatNumber(lot.TemperatureC) °C</span>
+                </div>
+
+                <div class="lot-action-note">
+                    @SvgIcons.Sprout(15)
+                    <span>@lot.RecommendedAction</span>
+                </div>
+
+                <a asp-controller="Map" asp-action="Index" asp-route-lotId="@lot.Id" class="lot-card-link">
+                    <span>Ver en el mapa</span>
+                    @SvgIcons.ArrowUpRight()
+                </a>
+            </div>
+        </article>
+    }
+</section>
+
+@if (s.PriorityBanner is not null)
+{
+    var isCrit = s.PriorityBanner.Level == LotHealthStatus.Critico;
+    <section class="priority-banner @(isCrit ? "critico" : "")">
+        <div class="priority-banner-body">
+            @SvgIcons.AlertTriangle(20)
+            <div>
+                <strong>@s.PriorityBanner.Title</strong>
+                <span>@s.PriorityBanner.Message</span>
+            </div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" data-open-assistant>
+            @s.PriorityBanner.ActionLabel
+        </button>
+    </section>
+}
+
+<section class="econ-row">
+    <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div>
+                <h2 style="font-size:16px;font-weight:700;">Proyección económica y ahorro</h2>
+                <p style="font-size:12.5px;color:var(--text-secondary);">Estimación mensual según utilidad proyectada y riesgo hídrico de los lotes.</p>
+            </div>
+            <span class="kpi-icon">@SvgIcons.Dollar(18)</span>
+        </div>
+        <div class="econ-stats">
+            <div class="econ-stat">
+                <small>Utilidad mensual</small>
+                <strong>@UiHelpers.FormatUsd(s.Economics.TotalMonthlyProfitUsd)</strong>
+            </div>
+            <div class="econ-stat">
+                <small>En riesgo actual</small>
+                <strong style="color:var(--status-critico-text);">@UiHelpers.FormatUsd(s.Economics.AtRiskMonthlyUsd)</strong>
+            </div>
+            <div class="econ-stat">
+                <small>Valor protegido</small>
+                <strong style="color:var(--status-optimo-text);">@UiHelpers.FormatUsd(s.Economics.ProtectedMonthlyUsd)</strong>
+            </div>
+            <div class="econ-stat">
+                <small>Proyección anual</small>
+                <strong>@UiHelpers.FormatUsd(s.Economics.ProjectedAnnualProfitUsd)</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="card demo-controls">
+        <div>
+            <h2 style="font-size:15px;font-weight:700;">Simulador rápido IoT</h2>
+            <p style="font-size:12.5px;color:var(--text-secondary);margin-top:4px;">Dispara una lectura crítica (24 % · 32 °C) en el Lote 1 (SEN-01) para demostrar alertas en vivo.</p>
+        </div>
+        <div class="demo-btn-group">
+            <form asp-action="SimulateLot1Alert" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-danger btn-sm">Simular alerta Lote 1</button>
+            </form>
+            <form asp-action="RestoreLot1" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-secondary btn-sm">Restaurar</button>
+            </form>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,220 @@
+@model AlertsPageViewModel
+@{
+    ViewData["Title"] = "Gestión de Alertas";
+    var firstSetting = Model.Settings.FirstOrDefault();
+}
+
+<div class="page-header">
+    <div>
+        <h1>Gestión de Alertas</h1>
+        <p>Prioriza lo importante y da seguimiento a cada señal del campo.</p>
+    </div>
+    <div class="page-date">
+        @SvgIcons.Calendar()
+        <span>@UiHelpers.FormatDateLong(DateTime.UtcNow)</span>
+    </div>
+</div>
+
+<section class="kpi-grid">
+    <article class="kpi-card">
+        <div class="kpi-head"><span>Crítica</span></div>
+        <div class="kpi-value text-critico">@Model.Counters.Critical</div>
+        <div class="kpi-foot"><span>Requieren atención inmediata</span></div>
+    </article>
+    <article class="kpi-card">
+        <div class="kpi-head"><span>Alta</span></div>
+        <div class="kpi-value text-alerta">@Model.Counters.High</div>
+        <div class="kpi-foot"><span>Programar revisión hoy</span></div>
+    </article>
+    <article class="kpi-card">
+        <div class="kpi-head"><span>Activas</span></div>
+        <div class="kpi-value text-optimo">@Model.Counters.Active</div>
+        <div class="kpi-foot"><span>@Model.Counters.Resolved atendidas · @Model.Counters.Dismissed descartadas</span></div>
+    </article>
+</section>
+
+<form method="get" asp-action="Index" class="filter-bar">
+    <div class="form-group" style="margin:0;">
+        <label class="form-label" for="fLot">Terreno</label>
+        <select id="fLot" name="lotId" class="select" onchange="this.form.submit()">
+            <option value="">Todos los terrenos</option>
+            @foreach (var l in Model.Lots)
+            {
+                <option value="@l.Id" selected="@(Model.FilterLotId == l.Id)">@l.Name</option>
+            }
+        </select>
+    </div>
+    <div class="form-group" style="margin:0;">
+        <label class="form-label" for="fCrop">Cultivo</label>
+        <select id="fCrop" name="crop" class="select" onchange="this.form.submit()">
+            <option value="">Todos los cultivos</option>
+            @foreach (var c in Model.CropNames)
+            {
+                <option value="@c" selected="@(string.Equals(Model.FilterCrop, c, StringComparison.OrdinalIgnoreCase))">@c</option>
+            }
+        </select>
+    </div>
+    <div class="form-group" style="margin:0;">
+        <label class="form-label" for="fStatus">Estado</label>
+        <select id="fStatus" name="status" class="select" onchange="this.form.submit()">
+            <option value="">Todas</option>
+            @foreach (var st in Enum.GetValues<AlertStatus>())
+            {
+                <option value="@st" selected="@(Model.FilterStatus == st)">@st.ToDisplay()</option>
+            }
+        </select>
+    </div>
+    <div class="form-group" style="margin:0;">
+        <label class="form-label" for="fSeverity">Severidad</label>
+        <select id="fSeverity" name="severity" class="select" onchange="this.form.submit()">
+            <option value="">Todas las severidades</option>
+            @foreach (var sv in Enum.GetValues<AlertSeverity>())
+            {
+                <option value="@sv" selected="@(Model.FilterSeverity == sv)">@sv.ToDisplay()</option>
+            }
+        </select>
+    </div>
+</form>
+
+<div class="split-main-side">
+    <section>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <h2 style="font-size:18px;font-weight:700;">Alertas del campo</h2>
+            <span style="font-size:13px;color:var(--text-secondary);">@Model.Alerts.Count resultados</span>
+        </div>
+
+        @if (Model.Alerts.Count == 0)
+        {
+            <div class="card">
+                <p style="color:var(--text-secondary);">No hay alertas que coincidan con los filtros seleccionados.</p>
+            </div>
+        }
+        else
+        {
+            foreach (var a in Model.Alerts)
+            {
+                <article class="alert-card">
+                    <div class="alert-card-head">
+                        <span class="badge @UiHelpers.SeverityBadgeClass(a.Severity)">@a.Severity.ToDisplay()</span>
+                        <span class="badge @UiHelpers.AlertStatusBadgeClass(a.Status)">@a.Status.ToDisplay()</span>
+                    </div>
+
+                    <div style="font-size:12.5px;color:var(--brand-primary);font-weight:600;">
+                        @a.LandLotName@(string.IsNullOrEmpty(a.CropName) ? "" : $" · {a.CropName}")
+                    </div>
+                    <h3 style="font-size:19px;margin-top:2px;">@a.Title</h3>
+
+                    @if (a.SoilMoisturePct.HasValue || a.TemperatureC.HasValue)
+                    {
+                        <div class="alert-evidence-pill">
+                            @SvgIcons.Droplet(14)
+                            <span>@UiHelpers.FormatNumber(a.SoilMoisturePct) % de humedad · @UiHelpers.FormatNumber(a.TemperatureC) °C</span>
+                        </div>
+                    }
+
+                    <p style="color:var(--text-secondary);font-size:13.5px;">@a.Description</p>
+                    <div style="font-size:11.5px;color:var(--text-muted);margin-top:6px;">
+                        Registrada: @UiHelpers.FormatStamp(a.CreatedAt)
+                        @if (a.ResolvedAt.HasValue)
+                        {
+                            <span> · Cerrada: @UiHelpers.FormatStamp(a.ResolvedAt.Value)</span>
+                        }
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(a.TechnicianNotes))
+                    {
+                        <div style="margin-top:8px;padding:8px 12px;border-radius:8px;background:var(--bg-canvas);font-size:12.5px;color:var(--text-secondary);">
+                            <strong>Nota técnica:</strong> @a.TechnicianNotes
+                        </div>
+                    }
+
+                    <form asp-action="ChangeStatus" method="post" style="margin-top:12px;">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@a.Id" />
+                        <input type="text" name="technicianNotes" class="input" placeholder="Observaciones o notas del técnico (opcional)..." value="@a.TechnicianNotes" style="margin-bottom:8px;padding:8px 10px;font-size:12.5px;" />
+                        <div class="alert-actions" style="margin-top:0;">
+                            <button type="submit" name="status" value="@AlertStatus.EnRevision" class="btn btn-primary btn-sm">
+                                @SvgIcons.Eye(14) Revisar
+                            </button>
+                            <button type="submit" name="status" value="@AlertStatus.Atendida" class="btn btn-secondary btn-sm">
+                                @SvgIcons.Check(14) Marcar atendida
+                            </button>
+                            <button type="submit" name="status" value="@AlertStatus.Descartada" class="btn btn-ghost btn-sm">
+                                Descartar
+                            </button>
+                        </div>
+                    </form>
+                </article>
+            }
+        }
+    </section>
+
+    <aside class="card">
+        <h2 style="font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            @SvgIcons.Sliders(16) Umbrales y notificaciones
+        </h2>
+        <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;">
+            Configuración de humedad por cultivo. Activa una alerta si el valor cae por debajo del umbral.
+        </p>
+
+        <form asp-action="SaveSettings" method="post">
+            @Html.AntiForgeryToken()
+            @for (var i = 0; i < Model.Settings.Count; i++)
+            {
+                var s = Model.Settings[i];
+                <div class="threshold-row">
+                    <div>
+                        <input type="hidden" name="settings[@i].Id" value="@s.Id" />
+                        <input type="hidden" name="settings[@i].LandLotId" value="@s.LandLotId" />
+                        <strong style="font-size:13.5px;">@s.LandLotName · @(s.CropName ?? "Cultivo")</strong>
+                        <div style="margin-top:4px;">
+                            <select name="settings[@i].SeverityLevel" class="select" style="padding:4px 8px;font-size:11.5px;width:auto;">
+                                @foreach (var sv in Enum.GetValues<AlertSeverity>())
+                                {
+                                    <option value="@sv" selected="@(s.SeverityLevel == sv)">Severidad: @sv.ToDisplay()</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:4px;">
+                        <input type="number" step="1" min="0" max="100" name="settings[@i].MoistureThresholdPct" value="@((int)s.MoistureThresholdPct)" class="input threshold-input" />
+                        <span style="font-weight:600;color:var(--text-secondary);">%</span>
+                    </div>
+                </div>
+            }
+
+            <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-subtle);">
+                <h3 style="font-size:14px;font-weight:700;margin-bottom:12px;">Recibir avisos</h3>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                    <div>
+                        <strong style="font-size:13px;">En la aplicación</strong>
+                        <div style="font-size:11.5px;color:var(--text-secondary);">Todas las alertas activas</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" name="notifyInAppAll" value="true" checked="@(firstSetting?.NotifyInApp ?? true)" />
+                        <span class="switch-slider"></span>
+                    </label>
+                </div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                    <div>
+                        <strong style="font-size:13px;">Correo electrónico</strong>
+                        <div style="font-size:11.5px;color:var(--text-secondary);">Alertas críticas y altas</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" name="notifyEmailAll" value="true" checked="@(firstSetting?.NotifyEmail ?? true)" />
+                        <span class="switch-slider"></span>
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="recipientEmail">Correo destinatario</label>
+                    <input type="email" id="recipientEmail" name="recipientEmailAll" class="input" value="@(firstSetting?.RecipientEmail ?? "admin@tufinca.com")" />
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Guardar umbrales</button>
+        </form>
+    </aside>
+</div>

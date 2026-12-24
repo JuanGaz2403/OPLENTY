@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#87B8C8"/>
+      <stop offset="55%" stop-color="#DCE8DF"/>
+      <stop offset="100%" stop-color="#F1E8CA"/>
+    </linearGradient>
+    <linearGradient id="soil1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3C5E2D"/>
+      <stop offset="100%" stop-color="#19341D"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="165" fill="url(#sky1)"/>
+  <circle cx="515" cy="68" r="28" fill="#FFF7DC" opacity="0.85"/>
+  <path d="M0 148 Q160 112 320 135 T640 120 L640 175 L0 175 Z" fill="#5D805B"/>
+  <path d="M0 158 Q210 132 420 148 T640 138 L640 185 L0 185 Z" fill="#3D673A"/>
+  <rect y="160" width="640" height="200" fill="url(#soil1)"/>
+  <!-- Hileras de maíz vigoroso -->
+  <g stroke-linecap="round">
+    <path d="M320 160 L-40 360" stroke="#76B44B" stroke-width="18" opacity="0.85"/>
+    <path d="M320 160 L110 360" stroke="#5EA03E" stroke-width="22" opacity="0.9"/>
+    <path d="M320 160 L265 360" stroke="#85C255" stroke-width="26" opacity="0.92"/>
+    <path d="M320 160 L415 360" stroke="#5B9B3B" stroke-width="26" opacity="0.92"/>
+    <path d="M320 160 L565 360" stroke="#7CB84F" stroke-width="22" opacity="0.9"/>
+    <path d="M320 160 L710 360" stroke="#4D8933" stroke-width="18" opacity="0.85"/>
+  </g>
+  <!-- Tallos y hojas de maíz -->
+  <g fill="#4E9635" opacity="0.9">
+    <path d="M85 360 L92 225 Q60 250 38 242 Q70 265 92 252 Q122 238 148 250 Q116 266 95 270 L102 360 Z"/>
+    <path d="M235 360 L244 210 Q204 240 176 232 Q216 260 245 244 Q282 228 314 242 Q278 262 248 266 L256 360 Z"/>
+    <path d="M402 360 L410 218 Q374 246 346 238 Q384 264 411 248 Q444 232 478 246 Q442 266 413 272 L420 360 Z"/>
+    <path d="M555 360 L562 232 Q530 258 504 250 Q538 274 562 258 Q592 244 622 258 Q588 276 564 280 L570 360 Z"/>
+  </g>
+  <g fill="#92CF5F" opacity="0.7">
+    <path d="M244 215 Q268 188 290 198 Q265 212 244 226 Z"/>
+    <path d="M410 222 Q434 196 456 206 Q430 220 410 232 Z"/>
+  </g>
+  <rect y="300" width="640" height="60" fill="#122B20" opacity="0.35"/>
+</svg>

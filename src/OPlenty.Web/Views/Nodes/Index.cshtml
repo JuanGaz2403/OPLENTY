@@ -1,0 +1,225 @@
+@using System.Text.Json
+@model NodesPageViewModel
+@{
+    ViewData["Title"] = "Nodos IoT y Telemetría";
+    var initChartJson = JsonSerializer.Serialize(new
+    {
+        threshold = Model.SelectedLotThreshold,
+        readings = Model.InitialReadings
+    }, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+}
+
+<div class="page-header">
+    <div>
+        <h1>Nodos IoT y Telemetría</h1>
+        <p>Gestiona sensores de suelo, cámaras y revisa el historial ambiental por lote.</p>
+    </div>
+    <div class="page-date">
+        @SvgIcons.Calendar()
+        <span>@UiHelpers.FormatDateLong(DateTime.UtcNow)</span>
+    </div>
+</div>
+
+<section class="kpi-grid">
+    <article class="kpi-card">
+        <div class="kpi-head"><span>Total de nodos</span><span class="kpi-icon">@SvgIcons.Cpu()</span></div>
+        <div class="kpi-value">@Model.Nodes.Count</div>
+        <div class="kpi-foot"><span>Sensores y cámaras registrados</span></div>
+    </article>
+    <article class="kpi-card">
+        <div class="kpi-head"><span>Activos</span></div>
+        <div class="kpi-value text-optimo">@Model.ActiveCount</div>
+        <div class="kpi-foot"><span>Reportando telemetría</span></div>
+    </article>
+    <article class="kpi-card">
+        <div class="kpi-head"><span>Mantenimiento / Inactivos</span></div>
+        <div class="kpi-value text-alerta">@Model.MaintenanceCount</div>
+        <div class="kpi-foot"><span>Revisar calibración o batería</span></div>
+    </article>
+</section>
+
+<!-- Gráfica histórica SVG -->
+<section class="card" style="margin-top:20px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
+        <div>
+            <h2 style="font-size:17px;font-weight:700;">Historial de humedad y temperatura (24 h)</h2>
+            <p style="font-size:12.5px;color:var(--text-secondary);">
+                <span style="color:#1F6E43;font-weight:600;">● Humedad (%)</span> &nbsp;
+                <span style="color:#D97706;font-weight:600;">● Temperatura (°C)</span> &nbsp;
+                <span style="color:#B91C1C;font-weight:600;">--- Umbral</span>
+            </p>
+        </div>
+        <select id="telemetryLotSelect" class="select" style="width:auto;min-width:200px;">
+            @foreach (var l in Model.Lots)
+            {
+                <option value="@l.Id" data-threshold="@l.MoistureThresholdPct.ToString(System.Globalization.CultureInfo.InvariantCulture)" selected="@(l.Id == Model.SelectedLotId)">
+                    @l.Name (umbral @UiHelpers.FormatNumber(l.MoistureThresholdPct) %)
+                </option>
+            }
+        </select>
+    </div>
+    <div id="telemetryChart"></div>
+</section>
+
+<div class="split-main-side" style="margin-top:20px;">
+    <section class="card">
+        <h2 style="font-size:17px;font-weight:700;margin-bottom:12px;">Inventario de dispositivos</h2>
+        <div class="table-wrap">
+            <table class="oplenty-table">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Lote</th>
+                        <th>Tipo</th>
+                        <th>Estado</th>
+                        <th>Muestreo</th>
+                        <th style="text-align:right;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var n in Model.Nodes)
+                    {
+                        <tr>
+                            <td><strong>@n.Code</strong></td>
+                            <td>@n.LandLotName</td>
+                            <td>@UiHelpers.NodeTypeLabel(n.Type)</td>
+                            <td><span class="badge @UiHelpers.NodeStatusBadgeClass(n.Status)">@UiHelpers.NodeStatusLabel(n.Status)</span></td>
+                            <td>Cada @n.SamplingIntervalMinutes min</td>
+                            <td style="text-align:right;white-space:nowrap;">
+                                <button type="button" class="btn btn-secondary btn-sm"
+                                        onclick="openEditNode(@n.Id, @n.LandLotId, '@n.Code', '@n.Type', '@n.Status', '@n.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture)', '@n.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)', @n.SamplingIntervalMinutes)">
+                                    @SvgIcons.Edit(13) Editar
+                                </button>
+                                <form asp-action="Delete" asp-route-id="@n.Id" method="post" style="display:inline;" onsubmit="return confirm('¿Eliminar este nodo y sus lecturas?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-danger btn-sm">@SvgIcons.Trash(13)</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <aside class="card">
+        <h2 style="font-size:17px;font-weight:700;margin-bottom:4px;">Añadir nodo IoT</h2>
+        <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;">Registra un nuevo sensor de suelo o cámara.</p>
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <div class="form-group">
+                <label class="form-label">Terreno *</label>
+                <select name="LandLotId" class="select" required>
+                    @foreach (var l in Model.Lots) { <option value="@l.Id">@l.Name</option> }
+                </select>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label class="form-label">Código *</label>
+                    <input name="Code" class="input" placeholder="SEN-04" required />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tipo</label>
+                    <select name="Type" class="select">
+                        <option value="@NodeType.SensorSuelo">Sensor de suelo</option>
+                        <option value="@NodeType.CamaraCultivo">Cámara de cultivo</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label class="form-label">Estado</label>
+                    <select name="Status" class="select">
+                        @foreach (var st in Enum.GetValues<NodeStatus>())
+                        {
+                            <option value="@st">@UiHelpers.NodeStatusLabel(st)</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Frecuencia (min)</label>
+                    <input name="SamplingIntervalMinutes" type="number" min="1" max="1440" class="input" value="15" />
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label class="form-label">Latitud</label>
+                    <input name="Latitude" type="number" step="0.00001" class="input" value="-0.2488" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Longitud</label>
+                    <input name="Longitude" type="number" step="0.00001" class="input" value="-79.1950" />
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">@SvgIcons.Plus(15) Registrar nodo</button>
+        </form>
+    </aside>
+</div>
+
+<!-- Modal Editar Nodo -->
+<div class="modal-backdrop" id="editNodeModal">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h2 style="font-size:18px;font-weight:700;">Editar nodo IoT</h2>
+            <button type="button" class="icon-btn" onclick="document.getElementById('editNodeModal').classList.remove('open')">@SvgIcons.X(16)</button>
+        </div>
+        <form asp-action="Update" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" id="enId" />
+            <div class="form-group">
+                <label class="form-label">Terreno</label>
+                <select name="LandLotId" id="enLotId" class="select">
+                    @foreach (var l in Model.Lots) { <option value="@l.Id">@l.Name</option> }
+                </select>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group"><label class="form-label">Código</label><input name="Code" id="enCode" class="input" required /></div>
+                <div class="form-group">
+                    <label class="form-label">Tipo</label>
+                    <select name="Type" id="enType" class="select">
+                        <option value="SensorSuelo">Sensor de suelo</option>
+                        <option value="CamaraCultivo">Cámara de cultivo</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label class="form-label">Estado</label>
+                    <select name="Status" id="enStatus" class="select">
+                        <option value="Activo">Activo</option>
+                        <option value="Mantenimiento">Mantenimiento</option>
+                        <option value="Inactivo">Inactivo</option>
+                    </select>
+                </div>
+                <div class="form-group"><label class="form-label">Frecuencia (min)</label><input name="SamplingIntervalMinutes" id="enInterval" type="number" min="1" max="1440" class="input" /></div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group"><label class="form-label">Latitud</label><input name="Latitude" id="enLat" type="number" step="0.00001" class="input" /></div>
+                <div class="form-group"><label class="form-label">Longitud</label><input name="Longitude" id="enLon" type="number" step="0.00001" class="input" /></div>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+                <button type="button" class="btn btn-secondary" onclick="document.getElementById('editNodeModal').classList.remove('open')">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar cambios</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script id="initialReadingsData" type="application/json">@Html.Raw(initChartJson)</script>
+
+@section Scripts {
+    <script src="~/js/oplenty-charts.js" asp-append-version="true"></script>
+    <script>
+    function openEditNode(id, lotId, code, type, status, lat, lon, interval) {
+        document.getElementById('enId').value = id;
+        document.getElementById('enLotId').value = lotId;
+        document.getElementById('enCode').value = code;
+        document.getElementById('enType').value = type;
+        document.getElementById('enStatus').value = status;
+        document.getElementById('enLat').value = lat;
+        document.getElementById('enLon').value = lon;
+        document.getElementById('enInterval').value = interval;
+        document.getElementById('editNodeModal').classList.add('open');
+    }
+    </script>
+}

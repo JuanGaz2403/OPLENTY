@@ -1,0 +1,167 @@
+@baseUrl = http://localhost:5147
+
+### Health Check
+GET {{baseUrl}}/health
+
+### OpenAPI Spec
+GET {{baseUrl}}/openapi/v1.json
+
+### Auth — Login Admin (María Rodríguez)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@tufinca.com",
+  "password": "OPlenty2026!"
+}
+
+### Auth — Login Técnico
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "tecnico@tufinca.com",
+  "password": "OPlenty2026!"
+}
+
+### Auth — Recuperar Acceso (simulado)
+POST {{baseUrl}}/api/auth/recover
+Content-Type: application/json
+
+{
+  "email": "admin@tufinca.com"
+}
+
+### Dashboard — Resumen completo
+GET {{baseUrl}}/api/dashboard/summary
+
+### Lotes — Listar todos
+GET {{baseUrl}}/api/lots
+
+### Lotes — Lecturas históricas Lote 1 (24 h)
+GET {{baseUrl}}/api/lots/1/readings?hours=24
+
+### Lotes — Crear nuevo lote
+POST {{baseUrl}}/api/lots
+Content-Type: application/json
+
+{
+  "name": "Lote 4 (Prueba)",
+  "areaHectares": 4.5,
+  "location": "Sector oeste",
+  "moistureThresholdPct": 45,
+  "estimatedMonthlyProfitUsd": 1500
+}
+
+### Cultivos — Listar todos
+GET {{baseUrl}}/api/crops
+
+### Cultivos — Filtrar por lote
+GET {{baseUrl}}/api/crops?landLotId=1
+
+### Nodos IoT — Listar todos
+GET {{baseUrl}}/api/nodes
+
+### Nodos IoT — Solo cámaras
+GET {{baseUrl}}/api/nodes?type=CamaraCultivo
+
+### Cámaras — Resumen
+GET {{baseUrl}}/api/cameras/overview
+
+### Cámaras — Listar capturas por revisar
+GET {{baseUrl}}/api/cameras?tab=porrevisar
+
+### Cámaras — Marcar captura como revisada
+PATCH {{baseUrl}}/api/cameras/1/review
+Content-Type: application/json
+
+{
+  "reviewStatus": "Revisada"
+}
+
+### Alertas — Contadores
+GET {{baseUrl}}/api/alerts/counters
+
+### Alertas — Activas
+GET {{baseUrl}}/api/alerts?activeOnly=true
+
+### Alertas — Cambiar estado (EnRevision | Atendida | Descartada)
+PATCH {{baseUrl}}/api/alerts/1/status
+Content-Type: application/json
+
+{
+  "status": "EnRevision",
+  "technicianNotes": "Inspeccion en curso desde simulator/requests.http"
+}
+
+### Umbrales — Obtener configuración de todos los lotes
+GET {{baseUrl}}/api/alerts/settings
+
+### Umbrales — Actualizar umbral Lote 1
+PUT {{baseUrl}}/api/alerts/settings/1
+Content-Type: application/json
+
+{
+  "moistureThresholdPct": 50,
+  "severityLevel": "Alta",
+  "notifyInApp": true,
+  "notifyEmail": true,
+  "recipientEmail": "admin@tufinca.com"
+}
+
+### Telemetría — Lectura CRÍTICA en Lote 1 (dispara alerta)
+POST {{baseUrl}}/api/telemetry/ingest
+Content-Type: application/json
+
+{
+  "nodeCode": "SEN-01",
+  "soilMoisturePct": 24,
+  "temperatureC": 32
+}
+
+### Telemetría — Restaurar lectura ÓPTIMA en Lote 1
+POST {{baseUrl}}/api/telemetry/ingest
+Content-Type: application/json
+
+{
+  "nodeCode": "SEN-01",
+  "soilMoisturePct": 68,
+  "temperatureC": 24
+}
+
+### Telemetría — Últimas lecturas
+GET {{baseUrl}}/api/telemetry/latest?take=10
+
+### IA — Diagnóstico fitosanitario con resumen HSV (Lote 3 - Tomate)
+POST {{baseUrl}}/api/ai/diagnose
+Content-Type: application/json
+
+{
+  "landLotId": 3,
+  "cropName": "Tomate",
+  "symptomsText": "Hojas enrolladas y bordes amarillentos desde hace dos dias",
+  "durationText": "2 dias",
+  "hsv": {
+    "meanHue": 68.4,
+    "meanSaturation": 54.2,
+    "meanValue": 61.0,
+    "greenPct": 64.5,
+    "yellowPct": 21.8,
+    "brownPct": 9.4,
+    "darkSpotsPct": 4.3,
+    "hueHistogram": [2, 8, 19, 34, 21, 9, 4, 2, 1, 0, 0, 0],
+    "sampledPixels": 4096
+  }
+}
+
+### IA — Historial de diagnósticos
+GET {{baseUrl}}/api/ai/diagnostics
+
+### IA — Asistente conversacional (O'Plenty Assistant)
+POST {{baseUrl}}/api/ai/chat
+Content-Type: application/json
+
+{
+  "message": "Que lotes necesitan riego hoy y por que?",
+  "history": []
+}

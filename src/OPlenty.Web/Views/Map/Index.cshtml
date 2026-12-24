@@ -1,0 +1,143 @@
+@using System.Text.Json
+@using System.Text.Json.Serialization
+@model MapViewModel
+@{
+    ViewData["Title"] = "Mapa Interactivo";
+    var payload = new
+    {
+        selectedLotId = Model.SelectedLotId ?? Model.Lots.OrderByDescending(l => l.HealthStatus).FirstOrDefault()?.Id,
+        lots = Model.Lots.Select(l =>
+        {
+            var crop = l.Crops.OrderByDescending(c => c.PlantingDate).FirstOrDefault();
+            var cam = l.Nodes.FirstOrDefault(n => n.Type == NodeType.CamaraCultivo);
+            return new
+            {
+                id = l.Id,
+                name = l.Name,
+                cropName = crop?.Name ?? "Sin cultivo",
+                areaHectares = l.AreaHectares,
+                healthStatus = l.HealthStatus.ToString(),
+                moisturePct = l.LatestReading?.SoilMoisturePct,
+                temperatureC = l.LatestReading?.TemperatureC,
+                cameraCode = cam?.Code,
+                recommendedAction = crop?.RecommendedAction ?? l.HealthStatus.ToString(),
+                boundaryGeoJson = l.BoundaryGeoJson,
+                imageUrl = UiHelpers.LotImage(crop?.Name, l.Name)
+            };
+        }),
+        nodes = Model.Nodes.Select(n => new
+        {
+            id = n.Id,
+            landLotId = n.LandLotId,
+            code = n.Code,
+            type = n.Type.ToString(),
+            status = n.Status.ToString(),
+            latitude = n.Latitude,
+            longitude = n.Longitude
+        })
+    };
+    var jsonOpts = new JsonSerializerOptions(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } };
+}
+
+@section Head {
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+}
+
+<div class="page-header">
+    <div>
+        <h1>Tu campo, en perspectiva</h1>
+        <p>Explora tus lotes y consulta cada sensor en su ubicación.</p>
+    </div>
+    <div class="page-date">
+        @SvgIcons.Calendar()
+        <span>@UiHelpers.FormatDateLong(DateTime.UtcNow)</span>
+    </div>
+</div>
+
+<div class="map-layout">
+    <div class="map-stage">
+        <div id="oplenty-leaflet-map"></div>
+        <div id="oplenty-svg-map" style="display:none;"></div>
+
+        <div class="map-toolbar">
+            <span class="map-pill" id="mapModeBadge">Satélite</span>
+            <button type="button" class="map-pill active" id="toggleNodesBtn">
+                @SvgIcons.Radio(14) Sensores y cámaras
+            </button>
+        </div>
+
+        <div class="map-legend">
+            <span class="legend-dot"><i style="background:#22C55E;"></i>Óptimo</span>
+            <span class="legend-dot"><i style="background:#EAB308;"></i>Alerta</span>
+            <span class="legend-dot"><i style="background:#EF4444;"></i>Crítico</span>
+        </div>
+
+        <aside id="mapFloatingCard" class="map-floating-card hidden" aria-label="Detalle de lote">
+            <div class="map-floating-media">
+                <img id="fcImg" src="/images/lote-3-tomate.svg" alt="Vista del lote" />
+                <button type="button" class="map-floating-close" id="closeFloatingCard" aria-label="Cerrar">@SvgIcons.X(14)</button>
+            </div>
+            <div class="map-floating-body">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                    <strong id="fcName" style="font-size:17px;">Lote</strong>
+                    <span id="fcBadge" class="badge badge-optimo">Óptimo</span>
+                </div>
+                <div id="fcMeta" style="font-size:12px;color:var(--text-secondary);"></div>
+                <div class="map-floating-stats">
+                    <div>
+                        <small>Humedad del suelo</small>
+                        <strong id="fcMoisture">-- %</strong>
+                    </div>
+                    <div>
+                        <small>Temperatura</small>
+                        <strong id="fcTemp">-- °C</strong>
+                    </div>
+                </div>
+                <div id="fcAction" style="font-size:12.5px;color:var(--text-secondary);"></div>
+                <a id="fcDiagnose" href="/Diagnostic" class="btn btn-primary btn-block btn-sm">
+                    @SvgIcons.Sparkles(15) Diagnosticar con IA
+                </a>
+            </div>
+        </aside>
+    </div>
+
+    <aside class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+            <h2 style="font-size:17px;font-weight:700;">Tus lotes</h2>
+            <span style="font-size:12px;color:var(--text-secondary);">@Model.Lots.Count lotes</span>
+        </div>
+
+        <div class="map-side-list">
+            @foreach (var lot in Model.Lots)
+            {
+                var crop = lot.Crops.OrderByDescending(c => c.PlantingDate).FirstOrDefault();
+                <button type="button" class="lot-list-item" data-lot-id="@lot.Id">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+                        <strong style="font-size:14.5px;">@lot.Name</strong>
+                        <span class="badge @UiHelpers.StatusBadgeClass(lot.HealthStatus)">@lot.HealthStatus.ToDisplay()</span>
+                    </div>
+                    <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;">
+                        @(crop?.Name ?? "Sin cultivo") · @UiHelpers.FormatNumber(lot.AreaHectares) ha
+                    </div>
+                    <div style="font-size:14px;font-weight:700;margin-bottom:4px;">
+                        @UiHelpers.FormatNumber(lot.LatestReading?.SoilMoisturePct) % &nbsp;/&nbsp; @UiHelpers.FormatNumber(lot.LatestReading?.TemperatureC) °C
+                    </div>
+                    <div style="font-size:12px;color:var(--text-secondary);">@(crop?.RecommendedAction ?? "Monitoreo activo")</div>
+                </button>
+            }
+        </div>
+
+        <div class="map-devices-summary">
+            <strong style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-muted);">Dispositivos en el mapa</strong>
+            <span>@SvgIcons.Radio(14) Sensor de suelo · @Model.Nodes.Count(n => n.Type == NodeType.SensorSuelo)</span>
+            <span>@SvgIcons.Camera(14) Cámara de cultivo · @Model.Nodes.Count(n => n.Type == NodeType.CamaraCultivo)</span>
+        </div>
+    </aside>
+</div>
+
+<script id="oplenty-map-data" type="application/json">@Html.Raw(JsonSerializer.Serialize(payload, jsonOpts))</script>
+
+@section Scripts {
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="~/js/oplenty-map.js" asp-append-version="true"></script>
+}

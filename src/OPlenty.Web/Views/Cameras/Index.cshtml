@@ -1,0 +1,162 @@
+@model CamerasPageViewModel
+@{
+    ViewData["Title"] = "Centro de Monitoreo de Cámaras";
+    var cameraCodes = Model.AllCaptures.Select(c => c.CameraCode).Where(c => !string.IsNullOrEmpty(c)).Distinct().OrderBy(c => c).ToList();
+}
+
+<div class="page-header">
+    <div>
+        <h1>Centro de Monitoreo de Cámaras</h1>
+        <p>Últimas capturas y diagnóstico con @OPlentyConstants.AiEngineLabel para orientar la revisión de tus cultivos.</p>
+    </div>
+    <div class="page-date">
+        @SvgIcons.Calendar()
+        <span>@UiHelpers.FormatDateLong(DateTime.UtcNow)</span>
+    </div>
+</div>
+
+<section class="kpi-grid">
+    <article class="kpi-card">
+        <div class="kpi-head"><span>Cámaras del cultivo</span><span class="kpi-icon">@SvgIcons.Camera()</span></div>
+        <div class="kpi-value">@Model.Overview.TotalCameras</div>
+        <div class="kpi-foot"><span>@Model.Overview.ActiveCameras activas</span></div>
+    </article>
+    <article class="kpi-card">
+        <div class="kpi-head"><span>Últimas capturas</span><span class="kpi-icon">@SvgIcons.Grid()</span></div>
+        <div class="kpi-value">@Model.Overview.TotalCaptures</div>
+        <div class="kpi-foot"><span>Sincronizadas desde los nodos</span></div>
+    </article>
+    <article class="kpi-card">
+        <div class="kpi-head"><span>Requieren revisión</span><span class="kpi-icon">@SvgIcons.AlertTriangle()</span></div>
+        <div class="kpi-value text-alerta">@Model.Overview.PendingReview</div>
+        <div class="kpi-foot"><span>@Model.Overview.Reviewed revisadas</span></div>
+    </article>
+</section>
+
+<form method="get" asp-action="Index" class="filter-bar" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+    <input type="hidden" name="tab" value="@Model.ActiveTab" />
+    <div class="form-group" style="margin:0;">
+        <label class="form-label">Lote / cultivo</label>
+        <select name="lotId" class="select" onchange="this.form.submit()">
+            <option value="">Todos los lotes</option>
+            @foreach (var l in Model.Lots)
+            {
+                <option value="@l.Id" selected="@(Model.FilterLotId == l.Id)">@l.Name</option>
+            }
+        </select>
+    </div>
+    <div class="form-group" style="margin:0;">
+        <label class="form-label">Cámara</label>
+        <select name="camera" class="select" onchange="this.form.submit()">
+            <option value="">Todas las cámaras</option>
+            @foreach (var code in cameraCodes)
+            {
+                <option value="@code" selected="@(Model.FilterCamera == code)">@code</option>
+            }
+        </select>
+    </div>
+    <div class="form-group" style="margin:0;">
+        <label class="form-label">Nivel de alerta</label>
+        <select name="severity" class="select" onchange="this.form.submit()">
+            <option value="">Todos los niveles</option>
+            @foreach (var sv in Enum.GetValues<AlertSeverity>())
+            {
+                <option value="@sv" selected="@(Model.FilterSeverity == sv)">@sv.ToDisplay()</option>
+            }
+        </select>
+    </div>
+</form>
+
+<div class="section-header" style="margin-top:8px;">
+    <div>
+        <h2>Últimas capturas</h2>
+        <p>@Model.Captures.Count @(Model.Captures.Count == 1 ? "resultado" : "resultados")</p>
+    </div>
+</div>
+
+<div class="tabs-pills">
+    <a asp-action="Index" asp-route-tab="todas" asp-route-lotId="@Model.FilterLotId" asp-route-camera="@Model.FilterCamera" asp-route-severity="@Model.FilterSeverity" class="tab-pill @(Model.ActiveTab == "todas" ? "active" : "")">Todas (@Model.AllCount)</a>
+    <a asp-action="Index" asp-route-tab="porrevisar" asp-route-lotId="@Model.FilterLotId" asp-route-camera="@Model.FilterCamera" asp-route-severity="@Model.FilterSeverity" class="tab-pill @(Model.ActiveTab == "porrevisar" ? "active" : "")">Por revisar (@Model.PendingCount)</a>
+    <a asp-action="Index" asp-route-tab="revisadas" asp-route-lotId="@Model.FilterLotId" asp-route-camera="@Model.FilterCamera" asp-route-severity="@Model.FilterSeverity" class="tab-pill @(Model.ActiveTab == "revisadas" ? "active" : "")">Revisadas (@Model.ReviewedCount)</a>
+</div>
+
+<section class="lots-grid">
+    @foreach (var c in Model.Captures)
+    {
+        var img = UiHelpers.CaptureImage(c.CameraCode, c.CropName, c.LandLotName);
+        <article class="lot-card">
+            <div class="lot-media">
+                <img src="@img" alt="@c.CameraCode - @c.LandLotName" />
+                <span class="cam-pill">@SvgIcons.Camera(12) @c.CameraCode</span>
+                <button type="button" class="cam-expand" title="Ver detalle"
+                        onclick="openCaptureModal('@img', '@c.CameraCode', '@Html.Raw($"{c.LandLotName} · {c.CropName}".Replace("'", "\\'"))', '@Html.Raw(c.AiSummaryTitle.Replace("'", "\\'"))', '@Html.Raw((c.AiSummaryDetail ?? "").Replace("'", "\\'"))', '@UiHelpers.FormatStamp(c.CapturedAt)')">
+                    @SvgIcons.Maximize(13)
+                </button>
+            </div>
+            <div class="lot-body">
+                <div style="font-size:11.5px;color:var(--text-muted);display:flex;align-items:center;gap:5px;">
+                    @SvgIcons.Clock(12) @UiHelpers.FormatStamp(c.CapturedAt) (UTC-5)
+                </div>
+                <div style="font-size:13.5px;color:var(--brand-primary);font-weight:600;">
+                    @c.LandLotName@(string.IsNullOrEmpty(c.CropName) ? "" : $" · {c.CropName}")
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <span class="badge @UiHelpers.SeverityBadgeClass(c.Severity)">
+                        @(c.Severity.HasValue ? $"Alerta {c.Severity.Value.ToDisplay().ToLowerInvariant()}" : "Sin alerta")
+                    </span>
+                    <span class="badge @UiHelpers.ReviewBadgeClass(c.ReviewStatus)">@UiHelpers.ReviewLabel(c.ReviewStatus)</span>
+                </div>
+                <div style="font-size:11.5px;color:var(--text-secondary);">
+                    @SvgIcons.Sparkles(12) Dictamen orientativo · @OPlentyConstants.AiEngineLabel
+                </div>
+                <h3 style="font-size:16px;">@c.AiSummaryTitle</h3>
+                <p style="font-size:12.5px;color:var(--text-secondary);">@c.AiSummaryDetail</p>
+
+                <div style="display:flex;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid var(--border-subtle);">
+                    <button type="button" class="btn btn-secondary btn-sm"
+                            onclick="openCaptureModal('@img', '@c.CameraCode', '@Html.Raw($"{c.LandLotName} · {c.CropName}".Replace("'", "\\'"))', '@Html.Raw(c.AiSummaryTitle.Replace("'", "\\'"))', '@Html.Raw((c.AiSummaryDetail ?? "").Replace("'", "\\'"))', '@UiHelpers.FormatStamp(c.CapturedAt)')">
+                        Ver detalle
+                    </button>
+                    @if (c.ReviewStatus != CaptureReviewStatus.Revisada)
+                    {
+                        <form asp-action="Review" method="post" style="display:inline;margin-left:auto;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@c.Id" />
+                            <input type="hidden" name="status" value="@CaptureReviewStatus.Revisada" />
+                            <input type="hidden" name="tab" value="@Model.ActiveTab" />
+                            <button type="submit" class="btn btn-primary btn-sm">@SvgIcons.Check(13) Marcar revisada</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </article>
+    }
+</section>
+
+<!-- Modal Detalle Captura -->
+<div class="modal-backdrop" id="captureModal">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h2 id="cmTitle" style="font-size:18px;font-weight:700;">Detalle de captura</h2>
+            <button type="button" class="icon-btn" onclick="document.getElementById('captureModal').classList.remove('open')">@SvgIcons.X(16)</button>
+        </div>
+        <img id="cmImg" src="/images/lote-1-maiz.svg" alt="Captura ampliada" style="width:100%;height:260px;object-fit:cover;border-radius:12px;margin-bottom:14px;" />
+        <div id="cmMeta" style="font-size:12.5px;color:var(--text-secondary);margin-bottom:6px;"></div>
+        <h3 id="cmAiTitle" style="font-size:17px;margin-bottom:6px;"></h3>
+        <p id="cmAiDetail" style="font-size:13.5px;color:var(--text-secondary);margin-bottom:12px;"></p>
+        <div class="badge badge-ai no-dot">@OPlentyConstants.AiEngineLabel</div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function openCaptureModal(img, code, lot, title, detail, stamp) {
+    document.getElementById('cmImg').src = img;
+    document.getElementById('cmTitle').textContent = code + ' · ' + lot;
+    document.getElementById('cmMeta').textContent = 'Capturada: ' + stamp + ' (UTC-5)';
+    document.getElementById('cmAiTitle').textContent = title;
+    document.getElementById('cmAiDetail').textContent = detail;
+    document.getElementById('captureModal').classList.add('open');
+}
+</script>
+}
